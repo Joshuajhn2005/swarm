@@ -1,0 +1,75 @@
+[
+  {
+    "v": 1,
+    "type": "worker.hello",
+    "payload": {
+      "join_token": "example-only",
+      "slots": 1,
+      "kernels": [
+        "mandelbrot.v1"
+      ]
+    }
+  },
+  {
+    "v": 1,
+    "type": "worker.accepted",
+    "payload": {
+      "worker_id": "w1",
+      "heartbeat_interval_ms": 3000
+    }
+  },
+  {
+    "v": 1,
+    "type": "worker.ready",
+    "payload": {
+      "worker_id": "w1",
+      "free_slots": 1
+    }
+  },
+  {
+    "v": 1,
+    "type": "task.assign",
+    "payload": {
+      "job_id": "j1",
+      "task_id": "t1",
+      "attempt_id": "a1",
+      "kernel": "mandelbrot.v1",
+      "lease_ms": 30000,
+      "input": {
+        "image_width": 8,
+        "image_height": 8,
+        "x": 0,
+        "y": 0,
+        "width": 2,
+        "height": 2,
+        "max_iterations": 32
+      }
+    }
+  },
+  {
+    "v": 1,
+    "type": "task.result",
+    "payload": {
+      "job_id": "j1",
+      "task_id": "t1",
+      "attempt_id": "a1",
+      "iterations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "compute_ms": 0.5
+    }
+  },
+  {
+    "v": 1,
+    "type": "task.ack",
+    "payload": {
+      "job_id": "j1",
+      "task_id": "t1",
+      "attempt_id": "a1",
+      "status": "committed"
+    }
+  }
+]
