@@ -1,0 +1,23 @@
+name: Module Scope
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  module-scope:
+    runs-on: ubuntu-latest
+    steps:
+      # Never check out or execute PR-head code in this workflow.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_scope.py --pr
+        env:
+          GH_TOKEN: ${{ github.token }}
