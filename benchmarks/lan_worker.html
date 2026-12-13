@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SWARM - Computational Worker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b1017;
+            color: #e5e7eb;
+            font-family: system-ui, sans-serif;
+            max-width: 480px;
+            margin: 60px auto;
+            padding: 24px;
+        }
+
+        h1 {
+            color: #64e6bd;
+            letter-spacing: 6px;
+        }
+
+        .panel {
+            background: #141e29;
+            border: 1px solid #293849;
+            border-radius: 18px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        input {
+            background: #0b1017;
+            color: white;
+            border: 1px solid #394757;
+        }
+
+        button {
+            background: #64e6bd;
+            color: #081510;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        #disconnect {
+            background: #40242c;
+            color: #ff9696;
+        }
+
+        .metric {
+            font-size: 36px;
+            font-weight: bold;
+            color: #64e6bd;
+        }
+
+        #status {
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>SWARM</h1>
+
+    <p>Many devices. One machine.</p>
+
+    <div class="panel">
+
+        <h2>Share computing power</h2>
+
+        <p>
+            Join to temporarily contribute your device's CPU.
+            This may increase battery consumption.
+            You can disconnect at any time.
+        </p>
+
+        <input id="token"
+               placeholder="Enter session code"
+               autocomplete="off"
+               spellcheck="false">
+
+        <button id="join">Join SWARM</button>
+
+        <button id="disconnect" disabled>
+            Disconnect
+        </button>
+
+    </div>
+
+    <div class="panel">
+
+        <p>Connection status</p>
+        <strong id="status">Disconnected</strong>
+
+        <p>Completed tasks</p>
+        <div class="metric" id="tasks">0</div>
+
+        <p>Contributed pixels</p>
+        <div class="metric" id="pixels">0</div>
+
+        <p>Latest computation</p>
+        <strong id="timing">--</strong>
+
+    </div>
+
+<script type="module">
+
+    let socket = null;
+    let worker = null;
+    let workerId = null;
+    let assignment = null;
+
+    let heartbeat = null;
+    let idleTimer = null;
+
+    let completedTasks = 0;
+    let contributedPixels = 0;
+    let pendingPixels = 0;
+
+    const status = document.querySelector("#status");
+    const joinButton = document.querySelector("#join");
+    const disconnectButton =
+        document.querySelector("#disconnect");
+
+
+    // Send a protocol message to the laptop.
+
+    function send(type, payload) {
+
+        if (socket?.readyState === WebSocket.OPEN) {
+
+            socket.send(JSON.stringify({
+                v: 1,
+                type,
+                payload
+            }));
+        }
+    }
+
+
+    // Automatically request another computational task.
+
+    function ready() {
+
+        if (!workerId || assignment) return;
+
+        send("worker.ready", {
+            worker_id: workerId,
+            free_slots: 1
+        });
+    }
+
+
+    // Stop computation and release resources.
+
+    function cleanup() {
+
+        clearInterval(heartbeat);
+        clearTimeout(idleTimer);
+
+        worker?.terminate();
+
+        worker = null;
+        workerId = null;
+        assignment = null;
+        pendingPixels = 0;
+
+        joinButton.disabled = false;
+        disconnectButton.disabled = true;
+    }
+
+
+    // Report a computation failure.
+
+    function reportFailure() {
+
+        if (!assignment) return;
+
+        worker?.terminate();
+        worker = null;
+
+        send("task.failed", {
+            job_id: assignment.job_id,
+            task_id: assignment.task_id,
+            attempt_id: assignment.attempt_id,
+            code: "compute_error"
+        });
+
+        status.textContent = "Computation failed";
+    }
+
+
+    // Execute a task using this device's CPU.
+
+    function executeTask(task) {
+
+        assignment = task;
+
+        status.textContent = "Computing...";
+
+        worker = new Worker(
+            "/runtime/worker.mjs",
+            { type: "module" }
+        );
+
+        worker.onmessage = ({ data }) => {
+
+            if (data.error) {
+                reportFailure();
+                return;
+            }
+
+            pendingPixels = data.iterations.length;
+
+            document.querySelector("#timing").textContent =
+                data.compute_ms.toFixed(2) + " ms";
+
+            // Return the computed results to the laptop.
+
+            send("task.result", {
+                job_id: task.job_id,
+                task_id: task.task_id,
+                attempt_id: task.attempt_id,
+                iterations: Array.from(data.iterations),
+                compute_ms: data.compute_ms
+            });
+
+            worker.terminate();
+            worker = null;
+
+            status.textContent = "Returning results...";
+        };
+
+        worker.onerror = reportFailure;
+
+        worker.postMessage(task.input);
+    }
+
+
+    // Join the computational network.
+
+    joinButton.onclick = () => {
+
+        const token =
+            document.querySelector("#token").value.trim();
+
+        if (!token) {
+            status.textContent = "Enter the session code";
+            return;
+        }
+
+        joinButton.disabled = true;
+        disconnectButton.disabled = false;
+
+        completedTasks = 0;
+        contributedPixels = 0;
+
+        document.querySelector("#tasks").textContent = "0";
+        document.querySelector("#pixels").textContent = "0";
+
+        status.textContent = "Connecting...";
+
+        socket = new WebSocket(
+            `ws://${location.host}/ws/worker`
+        );
+
+
+        socket.onopen = () => {
+
+            send("worker.hello", {
+                join_token: token,
+                slots: 1,
+                kernels: ["mandelbrot.v1"]
+            });
+        };
+
+
+        // Handle instructions from the laptop.
+
+        socket.onmessage = (event) => {
+
+            const message = JSON.parse(event.data);
+            const payload = message.payload;
+
+            switch (message.type) {
+
+                case "worker.accepted":
+
+                    workerId = payload.worker_id;
+
+                    status.textContent = "Connected";
+
+                    heartbeat = setInterval(() => {
+
+                        send("worker.heartbeat", {
+                            worker_id: workerId
+                        });
+
+                    }, payload.heartbeat_interval_ms);
+
+                    ready();
+                    break;
+
+
+                case "task.assign":
+
+                    if (assignment) {
+                        socket.close(1008);
+                        return;
+                    }
+
+                    executeTask(payload);
+                    break;
+
+
+                case "task.ack":
+
+                    if (!assignment ||
+                        payload.task_id !== assignment.task_id ||
+                        payload.job_id !== assignment.job_id ||
+                        payload.attempt_id !== assignment.attempt_id) {
+
+                        socket.close(1008);
+                        return;
+                    }
+
+                    if (payload.status === "committed") {
+
+                        completedTasks++;
+                        contributedPixels += pendingPixels;
+
+                        document.querySelector("#tasks")
+                            .textContent = completedTasks;
+
+                        document.querySelector("#pixels")
+                            .textContent =
+                                contributedPixels.toLocaleString();
+                    }
+
+                    assignment = null;
+                    pendingPixels = 0;
+
+                    status.textContent = "Connected";
+
+                    ready();
+                    break;
+
+
+                case "worker.idle":
+
+                    status.textContent =
+                        "Connected - waiting for work";
+
+                    clearTimeout(idleTimer);
+
+                    idleTimer = setTimeout(
+                        ready,
+                        Math.min(
+                            5000,
+                            Math.max(100, payload.retry_after_ms)
+                        )
+                    );
+
+                    break;
+
+
+                case "error":
+
+                    status.textContent = payload.message;
+                    socket.close();
+                    break;
+            }
+        };
+
+
+        socket.onclose = () => {
+
+            cleanup();
+            socket = null;
+
+            status.textContent = "Disconnected";
+        };
+
+
+        socket.onerror = () => {
+
+            status.textContent = "Connection error";
+        };
+    };
+
+
+    // Stop sharing computational resources.
+
+    disconnectButton.onclick = () => {
+
+        if (workerId) {
+
+            send("worker.leave", {
+                worker_id: workerId
+            });
+        }
+
+        worker?.terminate();
+        socket?.close();
+
+        cleanup();
+
+        status.textContent = "Disconnected";
+    };
+
+</script>
+
+</body>
+</html>
