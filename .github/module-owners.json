@@ -1,0 +1,44 @@
+{
+    "lead":  "Joshuajhn2005",
+    "lanes":  {
+                  "network":  {
+                                  "github":  "alfredjohny06",
+                                  "prefixes":  [
+                                                   "apps/coordinator/api/",
+                                                   "apps/coordinator/networking/",
+                                                   "apps/coordinator/persistence/",
+                                                   "packages/worker-client/",
+                                                   "tests/network/",
+                                                   "docs/modules/network/"
+                                               ],
+                                  "files":  [
+                                                "apps/coordinator/main.py"
+                                            ]
+                              },
+                  "ui":  {
+                             "github":  "nirmalgeorge101",
+                             "prefixes":  [
+                                              "apps/host-web/",
+                                              "apps/worker-web/",
+                                              "packages/ui/",
+                                              "packages/mock-services/",
+                                              "docs/modules/ui/"
+                                          ],
+                             "files":  [
+
+                                       ]
+                         },
+                  "runtime":  {
+                                  "github":  "aakashmaravind",
+                                  "prefixes":  [
+                                                   "packages/worker-runtime/",
+                                                   "packages/compute-kernels/",
+                                                   "docs/modules/runtime/",
+                                                   "tests/runtime/"
+                                               ],
+                                  "files":  [
+                                                "tests/js/kernel.test.mjs"
+                                            ]
+                              }
+              }
+}
