@@ -20,6 +20,26 @@
               "minLength": 1,
               "maxLength": 256
             },
+            "participant_nonce": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "backend": {
+              "enum": ["cpu", "webgpu"]
+            },
+            "capabilities": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "protocol_caps": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
             "slots": {
               "type": "integer",
               "minimum": 1,
@@ -183,7 +203,10 @@
               "maxLength": 128
             },
             "kernel": {
-              "const": "mandelbrot.v1"
+              "enum": ["mandelbrot.v1", "monte-carlo.v1"]
+            },
+            "backend": {
+              "enum": ["cpu", "webgpu"]
             },
             "lease_ms": {
               "type": "integer",
@@ -296,6 +319,9 @@
             "compute_ms": {
               "type": "number",
               "minimum": 0
+            },
+            "backend": {
+              "enum": ["cpu", "webgpu"]
             }
           },
           "required": [

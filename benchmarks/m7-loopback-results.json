@@ -1,0 +1,548 @@
+{
+  "single": [
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "39d28d325e68471cb8fac91981c1f2fc",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:46:53.818492+00:00",
+        "elapsed_ms": 313,
+        "error": null
+      },
+      "elapsed_seconds": 0.31300000000010186,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "single",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 209380.1916932226,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "fef9cb4bd5154afe9f71aa4aea521cb4",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 111389.86195157137,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "6642b94a4b264df6be509ea328e2c646",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 113310.92462459145,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "9b4eb00343144dd788fe2f14238afda5",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:35.431972+00:00",
+        "elapsed_ms": 343,
+        "error": null
+      },
+      "elapsed_seconds": 0.3430000000007567,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "single",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 191067.05539316448,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "54a69b957650402a977733c6cd731fe1",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 115293.38424711571,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "81366e549b39474890cd425716b8d602",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 96588.13052834882,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "1af16e7234bd44c4a47b36e8664c4051",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:52.390103+00:00",
+        "elapsed_ms": 328,
+        "error": null
+      },
+      "elapsed_seconds": 0.3280000000013388,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "single",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 199804.87804796494,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "3e3063f03fac423c8d8973200e0d3f68",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 108110.43504270242,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "7267efdb3b7d46afb5364b74978f89b9",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 112082.51444129265,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "de9ce662860c40d8a8ce63fddb206bbb",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:02.086677+00:00",
+        "elapsed_ms": 311,
+        "error": null
+      },
+      "elapsed_seconds": 0.31199999999989814,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "fixed",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 210051.28205135063,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "b1736b828c6e4617ba8ede5d632862fd",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 26256.410256339255,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        },
+        {
+          "worker_id": "74c4aab775af4a52b3671c1893fed227",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 29099.465532003327,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "0cbf32397a5b4702a3567dbca2d4cc1d",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:18.880992+00:00",
+        "elapsed_ms": 297,
+        "error": null
+      },
+      "elapsed_seconds": 0.2970000000004802,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "fixed",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 220659.9326595759,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "4d077e438c924ac688a5911dc3085bbc",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 29942.422331974125,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        },
+        {
+          "worker_id": "30f87c5b55ec4b49aa942c796fdff946",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 26849.80178347298,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "a3b0e628a0cd428f8f1064d2e811cb14",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:48:00.677094+00:00",
+        "elapsed_ms": 296,
+        "error": null
+      },
+      "elapsed_seconds": 0.2960000000002765,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "fixed",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 221405.4054051986,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "a458e39892fb4002b6ec3ab8709478e2",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 26976.886153765543,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        },
+        {
+          "worker_id": "f1ab781ebb1c494ab2bc5f72b422d699",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 29942.422331689344,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "4": 2
+          }
+        }
+      ]
+    }
+  ],
+  "adaptive": [
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "773ed91ce8c04e7a8f49a4fa57209a31",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:10.487383+00:00",
+        "elapsed_ms": 328,
+        "error": null
+      },
+      "elapsed_seconds": 0.3289999999997235,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "adaptive",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 199197.56838922514,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "f11029c4242e42e7821ff3ffa1963f46",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 109124.47961005368,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "683ee03363554502863f45e7d2b5628e",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 122821.62480273742,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "8913ce16f98e4f40b0742aca9691f4c2",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:27.190656+00:00",
+        "elapsed_ms": 343,
+        "error": null
+      },
+      "elapsed_seconds": 0.3430000000007567,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "adaptive",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 191067.05539316448,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "94ccb159d9f74cc0bffd721eb1ce9a03",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 124738.15782197742,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "59279e3d725b429fa7c85463b8e74b86",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 121994.4112396636,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    },
+    {
+      "connected_workers": 2,
+      "job": {
+        "job_id": "8d1280d1a1b3457b9a2a9af9544f583b",
+        "kernel": "monte-carlo.v1",
+        "status": "completed",
+        "paused": false,
+        "recovered": false,
+        "total_tasks": 16,
+        "committed_tasks": 16,
+        "created_at": "2026-12-13T18:47:43.929843+00:00",
+        "elapsed_ms": 327,
+        "error": null
+      },
+      "elapsed_seconds": 0.3279999999995198,
+      "report": {
+        "size": 256,
+        "kernel": "monte-carlo.v1",
+        "estimate_pi": 3.1419270038604736,
+        "restored_pixels": 0,
+        "iterations": 1024,
+        "scheduling": "adaptive",
+        "sha256": "536bab12c9aea79a8f1b16f920027235b065a81e77d7638f9f7a5338c072b058",
+        "reference_sha256": null,
+        "matches_reference": null,
+        "committed_pixels": 65536,
+        "pixels_per_second": 199804.878049073,
+        "host_contributed": true,
+        "remote_contributing_addresses": 0,
+        "late_contributor": false
+      },
+      "workers": [
+        {
+          "worker_id": "7df44d712b5642dbb77c94848109c7e6",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 128051.7707810161,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        },
+        {
+          "worker_id": "cc529987ff29429eb5996659e6f4a9d8",
+          "status": "connected",
+          "slots": 1,
+          "completed_tasks": 8,
+          "throughput_pixels_per_s": 113687.84154907388,
+          "peer": "host",
+          "committed_at_join": null,
+          "committed_pixels": 32768,
+          "dispatches_by_size": {
+            "1": 8
+          }
+        }
+      ]
+    }
+  ]
+}

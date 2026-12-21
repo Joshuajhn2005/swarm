@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:swarm:worker-message:2",
+  "title": "SWARM worker protocol v2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "v": {"const": 2},
+        "type": {"const": "task.assign"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "job_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "task_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "attempt_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "kernel": {"const": "convolution.v1"},
+            "backend": {"enum": ["cpu", "webgpu"]},
+            "lease_ms": {"type": "integer", "minimum": 1},
+            "input": {
+              "type": "object",
+              "properties": {
+                "image_width": {"type": "integer", "minimum": 1, "maximum": 2048},
+                "image_height": {"type": "integer", "minimum": 1, "maximum": 2048},
+                "x": {"type": "integer", "minimum": 0},
+                "y": {"type": "integer", "minimum": 0},
+                "width": {"type": "integer", "minimum": 1, "maximum": 64},
+                "height": {"type": "integer", "minimum": 1, "maximum": 64},
+                "channels": {"enum": [1, 4]},
+                "kernel_size": {"enum": [3, 5]},
+                "weights": {
+                  "type": "array",
+                  "minItems": 9,
+                  "maxItems": 25,
+                  "items": {"type": "integer", "minimum": -1024, "maximum": 1024}
+                },
+                "divisor": {"type": "integer", "minimum": 1, "maximum": 65536},
+                "bias": {"type": "integer", "minimum": -1024, "maximum": 1024},
+                "patch_b64": {"type": "string", "minLength": 1, "maxLength": 131072}
+              },
+              "required": [
+                "image_width", "image_height", "x", "y", "width", "height",
+                "channels", "kernel_size", "weights", "divisor", "bias", "patch_b64"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["job_id", "task_id", "attempt_id", "kernel", "lease_ms", "input"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["v", "type", "payload"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {"const": 2},
+        "type": {"const": "task.result"},
+        "payload": {
+          "type": "object",
+          "properties": {
+            "job_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "task_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "attempt_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "values_b64": {"type": "string", "minLength": 1, "maxLength": 65536},
+            "compute_ms": {"type": "number", "minimum": 0},
+            "backend": {"enum": ["cpu", "webgpu"]}
+          },
+          "required": ["job_id", "task_id", "attempt_id", "values_b64", "compute_ms"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["v", "type", "payload"],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -4,3 +4,4 @@ httpx==0.28.1
 jsonschema==4.26.0
 pytest>=8,<10
 websockets==17.4
+qrcode==8.2

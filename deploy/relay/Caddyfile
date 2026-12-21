@@ -1,0 +1,14 @@
+# Example TLS reverse-proxy configuration for SWARM relay.
+# Replace relay.example.org with your dedicated relay hostname.
+relay.example.org {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8090 {
+        flush_interval -1
+    }
+}

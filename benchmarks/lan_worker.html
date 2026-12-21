@@ -1,434 +1,821 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SWARM - Computational Worker</title>
-
+    <title>SWARM · Contribute</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            background: #0b1017;
-            color: #e5e7eb;
-            font-family: system-ui, sans-serif;
-            max-width: 480px;
-            margin: 60px auto;
-            padding: 24px;
-        }
-
-        h1 {
-            color: #64e6bd;
-            letter-spacing: 6px;
-        }
-
-        .panel {
-            background: #141e29;
-            border: 1px solid #293849;
-            border-radius: 18px;
-            padding: 24px;
-            margin-top: 24px;
-        }
-
-        input, button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 12px;
-            border-radius: 10px;
-            font-size: 16px;
-        }
-
-        input {
-            background: #0b1017;
-            color: white;
-            border: 1px solid #394757;
-        }
-
-        button {
-            background: #64e6bd;
-            color: #081510;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: 0.4;
-            cursor: default;
-        }
-
-        #disconnect {
-            background: #40242c;
-            color: #ff9696;
-        }
-
-        .metric {
-            font-size: 36px;
-            font-weight: bold;
-            color: #64e6bd;
-        }
-
-        #status {
-            overflow-wrap: anywhere;
+        * { box-sizing:border-box }
+        :root { color-scheme:dark; --mint:#82f4cf; --line:#292e37; --dim:#acb6c5 }
+        body { margin:auto; max-width:960px; padding:32px 20px max(24px,env(safe-area-inset-bottom));
+            font:15px/1.5 system-ui,sans-serif; color:#f4f6fa; background:#0c0e12 }
+        header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:22px }
+        strong { display:flex; align-items:center; gap:9px; letter-spacing:.06em; font-size:21px }
+        strong:before { content:""; width:22px; height:27px; background:var(--mint);
+            clip-path:polygon(34% 0,100% 0,61% 39%,93% 39%,0 100%,34% 52%,0 52%) }
+        #connection { font-size:13px; padding:6px 12px; background:#20252d; border-radius:20px }
+        #connection.live { color:var(--mint); background:#19312d }
+        main { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start }
+        section { min-width:0; border:1px solid var(--line); border-radius:18px; background:#13161c; padding:22px }
+        section:first-child { background:linear-gradient(140deg,#14252299,transparent 60%),#13161c }
+        h1,h2,p { margin:0 0 12px }
+        h1 { font-size:25px; letter-spacing:-.04em }
+        h2 { font-size:17px }
+        p,label,small { color:var(--dim) }
+        input,select,button { display:block; font:inherit; font-size:16px; width:100%; min-height:46px;
+            border-radius:10px; padding:10px 12px; margin:6px 0 12px; background:#0c0e12;
+            color:inherit; border:1px solid #39414e }
+        button { cursor:pointer; font-weight:600; background:#20252d; margin-bottom:0 }
+        button:disabled,[hidden] { display:none }
+        #join { background:var(--mint); color:#08241f }
+        #disconnect { background:#40242c; color:#ffb7bf }
+        #notice { margin:10px 0 0; color:#ffd397 }
+        #notice:empty { display:none }
+        #stats { display:flex; flex-wrap:wrap; gap:14px; margin:18px 0 }
+        #stats div { flex:auto }
+        b { display:block; font-size:22px; color:var(--mint); font-variant-numeric:tabular-nums }
+        .worker { padding:12px 0; border-top:1px solid var(--line); color:var(--dim); font-size:14px }
+        .worker div:first-child { color:var(--mint); font-weight:600 }
+        @media(max-width:740px) {
+            body { padding:18px 14px max(18px,env(safe-area-inset-bottom)) }
+            main { grid-template-columns:1fr }
+            header { margin-bottom:14px }
+            section { padding:17px }
         }
     </style>
 </head>
-
 <body>
+    <header><strong>SWARM</strong><span id="connection" role="status">Offline</span></header>
+    <main>
+        <section>
+            <h1>Share computing power</h1>
+            <p id="guidance"></p>
+            <div id="setup">
+                <p>CPU use can drain your battery and warm your device. SWARM briefly measures performance after you join. You can stop at any time.</p>
+                <label for="token">Session code</label>
+                <input id="token" type="password" placeholder="Enter session code" autocomplete="off" autocapitalize="none" spellcheck="false">
+                <details>
+                <summary>Advanced contribution settings</summary>
+                <label for="backend">Monte Carlo backend</label>
+                <select id="backend">
+                    <option value="auto">Automatic</option>
+                    <option value="cpu">CPU only</option>
+                    <option value="webgpu">Prefer WebGPU</option>
+                </select>
+                <label for="slots">Worker count · <span id="cores">—</span> logical processors reported</label>
+                <select id="slots">
+                    <option value="0" selected>Automatic (up to 2 workers)</option>
+                    <option value="1">1 worker</option>
+                    <option value="2">2 workers</option>
+                    <option value="3">3 workers</option>
+                    <option value="4">4 workers</option>
+                </select>
+                </details>
+            </div>
+            <button id="join">Join SWARM</button>
+            <button id="lateJoin" hidden>Join after the first tile</button>
+            <button id="disconnect" disabled>Disconnect all workers</button>
+            <p id="notice" role="status"></p>
+        </section>
+        <section>
+            <h2>Your contribution</h2>
+            <small>Confirmed work across jobs since your last join</small>
+            <div id="stats">
+                <div><small>Connected</small><b id="active">0</b></div>
+                <div><small>Tiles</small><b id="tasks">0</b></div>
+                <div><small>Grid cells</small><b id="pixels">0</b></div>
+            </div>
+            <div id="workers">No active session</div>
+        </section>
+    </main>
 
-    <h1>SWARM</h1>
+    <script type="module">
 
-    <p>Many devices. One machine.</p>
+        const $ = id => document.getElementById(id);
 
-    <div class="panel">
+        $("cores").textContent =
+            navigator.hardwareConcurrency || "Unknown";
 
-        <h2>Share computing power</h2>
-
-        <p>
-            Join to temporarily contribute your device's CPU.
-            This may increase battery consumption.
-            You can disconnect at any time.
-        </p>
-
-        <input id="token"
-               placeholder="Enter session code"
-               autocomplete="off"
-               spellcheck="false">
-
-        <button id="join">Join SWARM</button>
-
-        <button id="disconnect" disabled>
-            Disconnect
-        </button>
-
-    </div>
-
-    <div class="panel">
-
-        <p>Connection status</p>
-        <strong id="status">Disconnected</strong>
-
-        <p>Completed tasks</p>
-        <div class="metric" id="tasks">0</div>
-
-        <p>Contributed pixels</p>
-        <div class="metric" id="pixels">0</div>
-
-        <p>Latest computation</p>
-        <strong id="timing">--</strong>
-
-    </div>
-
-<script type="module">
-
-    let socket = null;
-    let worker = null;
-    let workerId = null;
-    let assignment = null;
-
-    let heartbeat = null;
-    let idleTimer = null;
-
-    let completedTasks = 0;
-    let contributedPixels = 0;
-    let pendingPixels = 0;
-
-    const status = document.querySelector("#status");
-    const joinButton = document.querySelector("#join");
-    const disconnectButton =
-        document.querySelector("#disconnect");
-
-
-    // Send a protocol message to the laptop.
-
-    function send(type, payload) {
-
-        if (socket?.readyState === WebSocket.OPEN) {
-
-            socket.send(JSON.stringify({
-                v: 1,
-                type,
-                payload
-            }));
+        const pairingCode = new URLSearchParams(location.hash.slice(1)).get("join");
+        if (pairingCode) {
+            $("token").value = pairingCode;
+            if (pairingCode.length === 64) {
+                $("slots").value = "0";
+                $("slots").disabled = true;
+            }
+            history.replaceState(null, "", location.pathname + location.search);
         }
-    }
+        let session = null;
 
 
-    // Automatically request another computational task.
+        // Update all device-level metrics.
 
-    function ready() {
+        function render() {
 
-        if (!workerId || assignment) return;
+            const slots = session?.slots || [];
 
-        send("worker.ready", {
-            worker_id: workerId,
-            free_slots: 1
-        });
-    }
+            $("active").textContent = slots.filter(
+                slot => slot.workerId && !slot.closed
+            ).length;
+
+            const open = slots.filter(slot => !slot.closed);
+            const connected = open.filter(slot => slot.workerId).length;
+            $("setup").hidden = open.length > 0;
+            $("connection").className = connected ? "live" : "";
+            $("connection").textContent = !open.length ? "Offline" :
+                !connected ? open[0].status :
+                connected < slots.length ? connected + " of " + slots.length + " connected" : "Connected";
+
+            $("tasks").textContent = slots.reduce(
+                (sum, slot) => sum + slot.completed, 0
+            );
+
+            $("pixels").textContent = slots.reduce(
+                (sum, slot) => sum + slot.pixels, 0
+            ).toLocaleString();
+
+            $("workers").replaceChildren();
+
+            for (const slot of slots) {
+
+                const card = document.createElement("div");
+                card.className = "worker";
+
+                const lines = [
+                    `Worker ${slot.index + 1}`,
+                    `ID: ${slot.workerId?.slice(0, 8) || "--"}`,
+                    `Status: ${slot.status}`,
+                    `Latest backend: ${slot.backend}`,
+                    `Completed tasks: ${slot.completed}`,
+                    `Latest computation: ${slot.timing}`,
+                    `Runtime instances: ${slot.instances}`
+                ];
+
+                for (const line of lines) {
+
+                    const row = document.createElement("div");
+                    row.textContent = line;
+                    card.appendChild(row);
+                }
+
+                $("workers").appendChild(card);
+            }
+        }
 
 
-    // Stop computation and release resources.
+        // Create an independent logical worker.
 
-    function cleanup() {
+        function createSlot(index, preferredBackend) {
 
-        clearInterval(heartbeat);
-        clearTimeout(idleTimer);
-
-        worker?.terminate();
-
-        worker = null;
-        workerId = null;
-        assignment = null;
-        pendingPixels = 0;
-
-        joinButton.disabled = false;
-        disconnectButton.disabled = true;
-    }
-
-
-    // Report a computation failure.
-
-    function reportFailure() {
-
-        if (!assignment) return;
-
-        worker?.terminate();
-        worker = null;
-
-        send("task.failed", {
-            job_id: assignment.job_id,
-            task_id: assignment.task_id,
-            attempt_id: assignment.attempt_id,
-            code: "compute_error"
-        });
-
-        status.textContent = "Computation failed";
-    }
+            return {
+                index,
+                preferredBackend,
+                socket: null,
+                runtime: null,
+                workerId: null,
+                assignment: null,
+                batch: null,
+                heartbeat: null,
+                idleTimer: null,
+                completed: 0,
+                pixels: 0,
+                pendingPixels: 0,
+                instances: 0,
+                timing: "--",
+                backend: "CPU",
+                status: "Connecting",
+                closed: false
+            };
+        }
 
 
-    // Execute a task using this device's CPU.
+        // Send a message through this worker's connection.
 
-    function executeTask(task) {
+        function encodeBytesB64(bytes) {
+            let binary = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            return btoa(binary);
+        }
 
-        assignment = task;
+        function send(slot, type, payload, v = 1) {
 
-        status.textContent = "Computing...";
+            if (slot.socket?.readyState === WebSocket.OPEN) {
 
-        worker = new Worker(
-            "/runtime/worker.mjs",
-            { type: "module" }
-        );
+                slot.socket.send(JSON.stringify({
+                    v,
+                    type,
+                    payload
+                }));
+            }
+        }
 
-        worker.onmessage = ({ data }) => {
 
-            if (data.error) {
-                reportFailure();
+        // Request the next available task.
+
+        function ready(slot) {
+
+            if (
+                slot.closed ||
+                !slot.workerId ||
+                !slot.runtime ||
+                slot.assignment
+            ) return;
+
+            send(slot, "worker.ready", {
+                worker_id: slot.workerId,
+                free_slots: 1
+            });
+        }
+
+
+        // Release resources belonging to one worker.
+
+        function stopSlot(slot, notify = false, reason = "Worker stopped. Check the coordinator and rejoin.") {
+
+            if (slot.closed) return;
+
+            if (notify && slot.workerId) {
+
+                send(slot, "worker.leave", {
+                    worker_id: slot.workerId
+                });
+            }
+
+            slot.closed = true;
+
+            clearInterval(slot.heartbeat);
+            clearTimeout(slot.idleTimer);
+
+            slot.runtime?.terminate();
+            slot.socket?.close();
+
+            slot.runtime = null;
+            slot.assignment = null;
+            slot.batch = null;
+
+            slot.status = "Disconnected";
+            if (!notify) $("notice").textContent = reason;
+
+            render();
+
+            if (session.slots.every(item => item.closed)) {
+
+                if (pairingCode?.length === 64 && slot.workerId) {
+                    $("token").value = "";
+                    $("notice").textContent = "Remote session ended. Ask the host for a new one-use invitation.";
+                }
+                $("join").disabled = false;
+                $("lateJoin").disabled = false;
+                $("slots").disabled = pairingCode?.length === 64;
+                $("disconnect").disabled = true;
+            }
+        }
+
+
+        // Handle computational failures.
+
+        function fail(slot) {
+
+            const task = slot.assignment;
+
+            if (task) {
+
+                send(slot, "task.failed", {
+                    job_id: task.job_id,
+                    task_id: task.task_id,
+                    attempt_id: task.attempt_id,
+                    code: "compute_error"
+                });
+            }
+
+            stopSlot(slot, false, "Computation failed. Try again with one worker.");
+        }
+
+
+        // Initialize one persistent Web Worker.
+
+        function initializeRuntime(slot) {
+
+            slot.runtime = new Worker(
+                "/runtime/worker.mjs",
+                { type: "module" }
+            );
+
+            slot.instances++;
+
+            slot.runtime.onmessage = ({ data }) => {
+
+                if (slot.closed || !slot.assignment) return;
+
+                if (data.error) {
+
+                    fail(slot);
+                    return;
+                }
+
+                const task = slot.assignment;
+                slot.backend = data.backend === "webgpu" ? "WebGPU (reported)" : "CPU";
+
+                const channels = task.input?.channels || 1;
+                slot.pendingPixels = Math.floor(data.iterations.length / channels);
+
+                slot.timing =
+                    data.compute_ms.toFixed(2) + " ms";
+
+                const isV2 = task.kernel === "convolution.v1";
+                const result = {
+                    job_id: task.job_id,
+                    task_id: task.task_id,
+                    attempt_id: task.attempt_id,
+                    ...(isV2 ? {values_b64: encodeBytesB64(data.iterations)} : {iterations: Array.from(data.iterations)}),
+                    compute_ms: data.compute_ms,
+                    ...(data.backend ? {backend:data.backend} : {})
+                };
+
+                if (slot.batch) {
+                    const batch = slot.batch;
+                    batch.results.push({
+                        frame: {v: isV2 ? 2 : 1, type: "task.result", payload: result},
+                        pixels: data.iterations.length
+                    });
+                    if (batch.results.length < batch.tasks.length) {
+                        slot.assignment = batch.tasks[batch.results.length].payload;
+                        runTask(slot);
+                        return;
+                    }
+                    slot.socket.send(JSON.stringify(batch.results.map(({frame}) => frame)));
+                } else {
+                    send(slot, "task.result", result, isV2 ? 2 : 1);
+                }
+
+                slot.status = "Returning results";
+                render();
+            };
+
+            slot.runtime.onerror = () => fail(slot);
+        }
+
+
+        // Establish an independent WebSocket connection.
+
+        function connectSlot(slot, token) {
+
+            const scheme =
+                location.protocol === "https:" ? "wss" : "ws";
+
+            slot.socket = new WebSocket(
+                `${scheme}://${location.host}/ws/worker`
+            );
+
+            slot.socket.onopen = () => {
+
+                if (slot.closed) return;
+
+                send(slot, "worker.hello", {
+                    join_token: token,
+                    ...(session.participantNonce ? {participant_nonce:session.participantNonce} : {}),
+                    slots: 1,
+                    backend: slot.preferredBackend,
+                    ...(session.capabilities ? {capabilities: session.capabilities} : {}),
+                    protocol_caps: ["v2"],
+                    kernels: ["mandelbrot.v1", "monte-carlo.v1", "convolution.v1"]
+                });
+            };
+
+
+            slot.socket.onmessage = event => {
+
+                if (slot.closed) return;
+
+                let message;
+                try {
+                    message = JSON.parse(event.data);
+                } catch {
+                    stopSlot(slot, false, "Received an invalid message from the coordinator.");
+                    return;
+                }
+                if (Array.isArray(message)) {
+                    handleBatch(slot, message);
+                    render();
+                    return;
+                }
+                const payload = message.payload;
+
+                switch (message.type) {
+
+                    case "worker.accepted":
+
+                        slot.workerId = payload.worker_id;
+                        slot.status = "Connected";
+
+                        try {
+
+                            initializeRuntime(slot);
+
+                        } catch (error) {
+
+                            fail(slot);
+                            return;
+                        }
+
+                        slot.heartbeat = setInterval(() => {
+
+                            send(slot, "worker.heartbeat", {
+                                worker_id: slot.workerId
+                            });
+
+                        }, payload.heartbeat_interval_ms);
+
+                        ready(slot);
+
+                        break;
+
+
+                    case "task.assign":
+
+                        if (slot.assignment || !slot.runtime) {
+
+                            stopSlot(slot);
+                            return;
+                        }
+
+                        clearTimeout(slot.idleTimer);
+
+                        slot.assignment = payload;
+                        slot.status = "Computing";
+
+                        runTask(slot);
+
+                        break;
+
+
+                    case "task.ack":
+
+                        if (
+                            !slot.assignment ||
+                            payload.job_id !==
+                            slot.assignment.job_id ||
+                            payload.task_id !==
+                            slot.assignment.task_id ||
+                            payload.attempt_id !==
+                            slot.assignment.attempt_id
+                        ) {
+
+                            stopSlot(slot);
+                            return;
+                        }
+
+                        if (payload.status !== "committed" && payload.status !== "stale") {
+
+                            stopSlot(slot);
+                            return;
+                        }
+
+                        if (payload.status === "committed") {
+                            slot.completed++;
+                            slot.pixels += slot.pendingPixels;
+                        }
+
+                        slot.assignment = null;
+                        slot.pendingPixels = 0;
+
+                        slot.status = "Connected";
+
+                        ready(slot);
+
+                        break;
+
+
+                    case "worker.idle":
+
+                        slot.status = "Waiting for work";
+
+                        clearTimeout(slot.idleTimer);
+
+                        slot.idleTimer = setTimeout(
+                            () => ready(slot),
+                            Math.min(
+                                5000,
+                                Math.max(
+                                    100,
+                                    payload.retry_after_ms
+                                )
+                            )
+                        );
+
+                        break;
+
+
+                    case "error":
+
+                        stopSlot(slot);
+
+                        break;
+                }
+
+                render();
+            };
+
+
+            slot.socket.onclose = event => {
+                if (slot.closed) return;
+                const joinErrors = new Map([
+                    ["join-code", "The join code is invalid or expired. Ask the host for a fresh QR."],
+                    ["worker-version", "The worker and host versions do not match. Update or restart the coordinator, then reload this page."],
+                    ["worker-capacity", "All worker slots are occupied. Disconnect an unused worker and try again."],
+                    ["verification-failed", "This participant was paused after a failed verification check. Ask the host before rejoining."]
+                ]);
+                const isRelayInvite = pairingCode?.length === 64 || $("token").value.trim().length === 64;
+                const reason = event.code === 1013
+                    ? "The relay is temporarily full. Try again shortly."
+                    : event.code === 1008 && event.reason === "verification-failed"
+                    ? joinErrors.get("verification-failed")
+                    : event.code === 1008 && !slot.workerId
+                    ? joinErrors.get(event.reason) ?? (
+                        isRelayInvite
+                            ? "This remote invitation is invalid, expired, or revoked. Ask the host for a fresh invite link."
+                            : "Join declined. Check the session code or scan a fresh QR from the host. If the code is fresh, restart the coordinator and reload this page."
+                    )
+                    : event.code === 1000 && event.reason === "Job cancelled"
+                    ? "The host cancelled the job. Join again when ready."
+                    : "Connection lost. Check Wi-Fi and the host, then join again.";
+                stopSlot(slot, false, reason);
+            };
+
+            // WebSocket errors are followed by close, which carries the reason.
+        }
+
+        function handleBatch(slot, messages) {
+            if (slot.batch) {
+                const {results, tasks} = slot.batch;
+                if (results.length !== tasks.length || messages.length !== tasks.length ||
+                    !messages.every(({type, payload}, index) => {
+                        const task = tasks[index].payload;
+                        return type === "task.ack" &&
+                            (payload.status === "committed" || payload.status === "stale") &&
+                            payload.job_id === task.job_id && payload.task_id === task.task_id &&
+                            payload.attempt_id === task.attempt_id;
+                    })) {
+                    stopSlot(slot);
+                    return;
+                }
+                for (const [index, {payload}] of messages.entries()) {
+                    if (payload.status === "committed") {
+                        slot.completed++;
+                        slot.pixels += results[index].pixels;
+                    }
+                }
+                slot.batch = null;
+                slot.assignment = null;
+                slot.pendingPixels = 0;
+                slot.status = "Connected";
+                ready(slot);
+                return;
+            }
+            if (slot.assignment || !slot.runtime || messages.length < 1 || messages.length > 4 ||
+                messages.some(message => message.type !== "task.assign")) {
+                stopSlot(slot);
+                return;
+            }
+            clearTimeout(slot.idleTimer);
+            slot.batch = {tasks: messages, results: []};
+            slot.assignment = messages[0].payload;
+            slot.status = "Computing";
+            runTask(slot);
+        }
+
+        function runTask(slot) {
+            const {kernel, input, backend} = slot.assignment;
+            slot.runtime.postMessage({kernel, input, backend:backend ?? slot.preferredBackend,
+                requireGpu:backend === "webgpu"});
+        }
+
+
+        // Join SWARM with multiple logical workers.
+
+        const lateJoin = $("lateJoin");
+        const localWorker = pairingCode?.length !== 64 &&
+            ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+        $("guidance").textContent = localWorker
+            ? "Keep this tab open. You can switch to the host console while contributing."
+            : "Keep this page visible. Switching apps or locking your screen stops sharing.";
+        if (pairingCode) $("notice").textContent = "Code filled from QR. Tap Join SWARM to start.";
+        lateJoin.hidden = !localWorker;
+        lateJoin.onclick = () => join(true);
+        $("join").onclick = () => join(false);
+
+        let calibration = null;
+
+        async function join(delayed) {
+            if (calibration || $("join").disabled) return;
+
+            const token = $("token").value.trim();
+            let count = Number($("slots").value);
+            const backendPreference = $("backend").value;
+            let hasGpu = backendPreference === "webgpu";
+
+            if (!token) {
+
+                $("notice").textContent = "Enter the session code or scan the host QR.";
                 return;
             }
 
-            pendingPixels = data.iterations.length;
+            if (
+                !Number.isInteger(count) ||
+                count < 0 ||
+                count > 4
+            ) return;
 
-            document.querySelector("#timing").textContent =
-                data.compute_ms.toFixed(2) + " ms";
+            $("join").disabled = true;
+            lateJoin.disabled = true;
+            $("notice").textContent = "";
+            $("slots").disabled = true;
+            $("disconnect").disabled = false;
 
-            // Return the computed results to the laptop.
-
-            send("task.result", {
-                job_id: task.job_id,
-                task_id: task.task_id,
-                attempt_id: task.attempt_id,
-                iterations: Array.from(data.iterations),
-                compute_ms: data.compute_ms
-            });
-
-            worker.terminate();
-            worker = null;
-
-            status.textContent = "Returning results...";
-        };
-
-        worker.onerror = reportFailure;
-
-        worker.postMessage(task.input);
-    }
-
-
-    // Join the computational network.
-
-    joinButton.onclick = () => {
-
-        const token =
-            document.querySelector("#token").value.trim();
-
-        if (!token) {
-            status.textContent = "Enter the session code";
-            return;
-        }
-
-        joinButton.disabled = true;
-        disconnectButton.disabled = false;
-
-        completedTasks = 0;
-        contributedPixels = 0;
-
-        document.querySelector("#tasks").textContent = "0";
-        document.querySelector("#pixels").textContent = "0";
-
-        status.textContent = "Connecting...";
-
-        socket = new WebSocket(
-            `ws://${location.host}/ws/worker`
-        );
-
-
-        socket.onopen = () => {
-
-            send("worker.hello", {
-                join_token: token,
-                slots: 1,
-                kernels: ["mandelbrot.v1"]
-            });
-        };
-
-
-        // Handle instructions from the laptop.
-
-        socket.onmessage = (event) => {
-
-            const message = JSON.parse(event.data);
-            const payload = message.payload;
-
-            switch (message.type) {
-
-                case "worker.accepted":
-
-                    workerId = payload.worker_id;
-
-                    status.textContent = "Connected";
-
-                    heartbeat = setInterval(() => {
-
-                        send("worker.heartbeat", {
-                            worker_id: workerId
-                        });
-
-                    }, payload.heartbeat_interval_ms);
-
-                    ready();
-                    break;
-
-
-                case "task.assign":
-
-                    if (assignment) {
-                        socket.close(1008);
-                        return;
+            let sessionCapabilities = null;
+            if (count === 0) {
+                const controller = new AbortController();
+                calibration = controller;
+                $("notice").textContent = "Measuring CPU performance…";
+                $("disconnect").textContent = "Cancel calibration";
+                try {
+                    const {calibrate, capabilities} = await import("/runtime/calibration.mjs");
+                    controller.signal.throwIfAborted();
+                    const device = await capabilities(navigator, typeof Worker === "function", controller.signal);
+                    controller.signal.throwIfAborted();
+                    if (!device.worker) throw new Error("This browser cannot run Web Workers.");
+                    hasGpu = backendPreference !== "cpu" && device.webgpu_adapter === "available";
+                    const gpuNote = device.webgpu_adapter === "available"
+                        ? " WebGPU adapter detected; Monte Carlo can use it with CPU fallback."
+                        : device.webgpu_adapter === "unsupported" || device.webgpu_adapter === "unavailable"
+                        ? " WebGPU is unavailable; CPU execution will be used."
+                        : " GPU capability could not be confirmed; runtime can fall back to CPU.";
+                    let limit = device.processors === 1 || pairingCode?.length === 64 ? 1 : 2;
+                    if (pairingCode?.length !== 64) {
+                        let available = 1;
+                        try {
+                            const timeoutCtrl = new AbortController();
+                            const onAbort = () => timeoutCtrl.abort();
+                            controller.signal.addEventListener("abort", onAbort, {once: true});
+                            const timer = setTimeout(() => timeoutCtrl.abort(), 1500);
+                            try {
+                                const response = await fetch("/worker-capacity", {
+                                    cache: "no-store",
+                                    signal: timeoutCtrl.signal
+                                });
+                                if (response.ok) available = (await response.json()).available;
+                            } finally {
+                                clearTimeout(timer);
+                                controller.signal.removeEventListener("abort", onAbort);
+                            }
+                        } catch {}
+                        controller.signal.throwIfAborted();
+                        if (available === 0) throw new Error("All worker slots are busy. Try again later.");
+                        if (!Number.isInteger(available) || available < limit) limit = 1;
                     }
-
-                    executeTask(payload);
-                    break;
-
-
-                case "task.ack":
-
-                    if (!assignment ||
-                        payload.task_id !== assignment.task_id ||
-                        payload.job_id !== assignment.job_id ||
-                        payload.attempt_id !== assignment.attempt_id) {
-
-                        socket.close(1008);
-                        return;
+                    try {
+                        const result = await calibrate(limit, controller.signal);
+                        count = result.workers;
+                        sessionCapabilities = {
+                            ...(device.processors != null ? {processors: device.processors} : {}),
+                            ...(device.memoryGB != null ? {memory_gb: device.memoryGB} : {}),
+                            ...(device.connection ? {connection: device.connection} : {}),
+                            webgpu_adapter: device.webgpu_adapter,
+                            calibration_cells_per_s: result.samples[count - 1]
+                        };
+                        $("notice").textContent = "Automatic allocation: " + count + " worker(s) · " +
+                            result.samples[count - 1].toLocaleString() + " calibration cells/s." + gpuNote;
+                    } catch {
+                        controller.signal.throwIfAborted();
+                        count = 1;
+                        $("notice").textContent = "Calibration unavailable. Starting with one worker.";
                     }
-
-                    if (payload.status === "committed") {
-
-                        completedTasks++;
-                        contributedPixels += pendingPixels;
-
-                        document.querySelector("#tasks")
-                            .textContent = completedTasks;
-
-                        document.querySelector("#pixels")
-                            .textContent =
-                                contributedPixels.toLocaleString();
+                } catch (error) {
+                    if (calibration === controller) {
+                        disconnect();
+                        $("notice").textContent = error.message;
                     }
+                    return;
+                } finally {
+                    if (calibration === controller) calibration = null;
+                    if (!calibration) $("disconnect").textContent = "Disconnect all workers";
+                }
+                if (controller.signal.aborted) return;
+            } else {
+                if (typeof Worker !== "function") {
+                    disconnect();
+                    $("notice").textContent = "This browser cannot run Web Workers.";
+                    return;
+                }
+                if (backendPreference === "webgpu") {
+                    let adapter = null;
+                    try {
+                        adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
+                    } catch { adapter = null; }
+                    if (!adapter) {
+                        hasGpu = false;
+                        $("notice").textContent = "WebGPU is unavailable on this device; falling back to CPU.";
+                    }
+                }
+            }
+            session = {
+                capabilities: sessionCapabilities,
+                participantNonce: globalThis.crypto?.getRandomValues ?
+                    Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                        value => value.toString(16).padStart(2, "0")).join("") : null,
+                slots: Array.from(
+                    { length: count },
+                    (_, index) => createSlot(index, index === 0 && hasGpu ? "webgpu" : "cpu")
+                )
+            };
 
-                    assignment = null;
-                    pendingPixels = 0;
+            render();
 
-                    status.textContent = "Connected";
+            if (delayed) {
+                const pending = session;
+                const waiting = () => session === pending && !pending.slots[0].closed;
+                $("notice").textContent = "Waiting for the first tile. Start the job with the iPhone connected.";
+                for (const slot of pending.slots) slot.status = "Waiting to join";
+                render();
+                try {
+                    while (waiting()) {
+                        const response = await fetch("/benchmark/join-window", {cache: "no-store"});
+                        if (!response.ok) throw new Error();
+                        const state = await response.json();
+                        if (!waiting()) return;
+                        if (state === "open") break;
+                        if (state !== "waiting") throw new Error();
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                } catch {
+                    if (waiting()) {
+                        disconnect();
+                        $("notice").textContent = "Job ended or coordinator unavailable. Check the server and retry.";
+                    }
+                    return;
+                }
+                if (!waiting()) return;
+                $("notice").textContent = "";
+                for (const slot of pending.slots) slot.status = "Connecting";
+                render();
+            }
 
-                    ready();
-                    break;
+            for (const slot of session.slots) {
 
+                try {
 
-                case "worker.idle":
+                    connectSlot(slot, token);
 
-                    status.textContent =
-                        "Connected - waiting for work";
+                } catch (error) {
 
-                    clearTimeout(idleTimer);
-
-                    idleTimer = setTimeout(
-                        ready,
-                        Math.min(
-                            5000,
-                            Math.max(100, payload.retry_after_ms)
-                        )
-                    );
-
-                    break;
-
-
-                case "error":
-
-                    status.textContent = payload.message;
-                    socket.close();
-                    break;
+                    stopSlot(slot);
+                }
             }
         };
 
 
-        socket.onclose = () => {
+        // Disconnect every logical worker.
 
-            cleanup();
-            socket = null;
+        function disconnect() {
+            if (calibration) {
+                calibration.abort();
+                calibration = null;
+                $("join").disabled = lateJoin.disabled = false;
+                $("disconnect").disabled = true;
+                $("slots").disabled = pairingCode?.length === 64;
+                $("notice").textContent = "Calibration stopped.";
+                $("disconnect").textContent = "Disconnect all workers";
+                return;
+            }
 
-            status.textContent = "Disconnected";
-        };
 
+            if (!session) return;
+            $("notice").textContent = "";
 
-        socket.onerror = () => {
+            for (const slot of session.slots) {
 
-            status.textContent = "Connection error";
-        };
-    };
-
-
-    // Stop sharing computational resources.
-
-    disconnectButton.onclick = () => {
-
-        if (workerId) {
-
-            send("worker.leave", {
-                worker_id: workerId
-            });
+                stopSlot(slot, true);
+            }
         }
 
-        worker?.terminate();
-        socket?.close();
+        $("disconnect").onclick = disconnect;
 
-        cleanup();
+        window.addEventListener("pagehide", disconnect);
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && (calibration || (!localWorker && session?.slots.some(slot => !slot.closed)))) {
+                disconnect();
+                if (pairingCode?.length !== 64) {
+                    $("notice").textContent = "Sharing stopped when the page was hidden. Tap Join SWARM to reconnect.";
+                }
+            }
+        });
 
-        status.textContent = "Disconnected";
-    };
-
-</script>
+    </script>
 
 </body>
+
 </html>

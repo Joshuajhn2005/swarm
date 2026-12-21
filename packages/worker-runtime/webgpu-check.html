@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWARM WebGPU check</title>
+<h1>SWARM WebGPU check</h1>
+<p>Compare the browser worker’s Monte Carlo output with the CPU reference.</p>
+<button id="run" type="button">Run verification</button>
+<pre id="result" role="status"></pre>
+<script type="module">
+import {monteCarloTile} from '../kernels/monte-carlo.mjs';
+
+const button = document.getElementById('run');
+const result = document.getElementById('result');
+const reference = '25e54141dc89906c82c1c004b8bbebd31029836104410001b657d6f284be809b';
+const standard = {image_width:64, image_height:64, x:0, y:0, width:64, height:64, max_iterations:64};
+
+button.onclick = async () => {
+    button.disabled = true;
+    result.textContent = 'Running verification…';
+    let worker;
+    function compute(input) {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('Worker timed out')), 10000);
+            worker.onmessage = ({data}) => {
+                clearTimeout(timer);
+                if (data.error) reject(new Error(data.error));
+                else resolve(data);
+            };
+            worker.onerror = event => {
+                clearTimeout(timer);
+                reject(new Error(event.message || 'Could not load the worker'));
+            };
+            worker.postMessage({kernel:'monte-carlo.v1', input});
+        });
+    }
+    try {
+        worker = new Worker('./worker.mjs', {type:'module'});
+        const first = await compute(standard);
+        const tile = {...standard, image_width:131, image_height:97, x:64, y:64,
+            width:53, height:31, max_iterations:4096};
+        const second = await compute(tile);
+        const bytes = new DataView(new ArrayBuffer(first.iterations.length * 2));
+        first.iterations.forEach((value, index) => bytes.setUint16(index * 2, value, true));
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.buffer));
+        const digest = Array.from(hash, value => value.toString(16).padStart(2, '0')).join('');
+        const expected = monteCarloTile(tile);
+        const matches = digest === reference && second.iterations.length === expected.length &&
+            second.iterations.every((value, index) => value === expected[index]);
+        const gpu = first.backend === 'webgpu' && second.backend === 'webgpu';
+        result.textContent = [
+            matches ? (gpu ? 'PASS: WebGPU matches CPU' : 'CPU fallback: reference matches') : 'FAIL: output mismatch',
+            'Reference SHA-256: ' + digest,
+            'Reference tile: ' + first.backend + ', ' + first.compute_ms.toFixed(2) + ' ms',
+            'Offset tile: ' + second.backend + ', ' + second.compute_ms.toFixed(2) + ' ms'
+        ].join('\n');
+    } catch (error) {
+        result.textContent = 'Verification unavailable: ' + error.message;
+    } finally {
+        worker?.terminate();
+        button.disabled = false;
+    }
+};
+</script>
+</html>

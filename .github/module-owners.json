@@ -2,7 +2,7 @@
     "lead":  "Joshuajhn2005",
     "lanes":  {
                   "network":  {
-                                  "github":  "alfredjohny06",
+                  "github":  null,
                                   "prefixes":  [
                                                    "apps/coordinator/api/",
                                                    "apps/coordinator/networking/",
@@ -16,7 +16,7 @@
                                             ]
                               },
                   "ui":  {
-                             "github":  "nirmalgeorge101",
+                  "github":  null,
                              "prefixes":  [
                                               "apps/host-web/",
                                               "apps/worker-web/",
@@ -29,7 +29,7 @@
                                        ]
                          },
                   "runtime":  {
-                                  "github":  "aakashmaravind",
+                  "github":  null,
                                   "prefixes":  [
                                                    "packages/worker-runtime/",
                                                    "packages/compute-kernels/",

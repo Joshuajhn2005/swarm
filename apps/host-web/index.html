@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWARM Host Console</title>
+<style>
+:root { color-scheme: dark }
+h1,h2,p { margin-top: 0 }
+main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem }
+section { border: 1px solid var(--line); border-radius: 1rem }
+section.wide { grid-column: 1 / -1 }
+label { display: block; margin-bottom: .75rem }
+input,button,select { font: inherit; max-width: 100% }
+label > :is(input:not([type=checkbox]),select) { display: block; width: 100% }
+input[type=checkbox] { margin-right: .5rem }
+button { cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+a { color: #85e9d0; overflow-wrap: anywhere }
+progress { width: 100%; height: 1rem; accent-color: #64e6bd }
+table { width: 100%; text-align: left; border-collapse: collapse }
+td,th { border-bottom: 1px solid var(--line) }
+canvas { width: min(100%, 540px); height: auto; margin-top: 1rem }
+#qr { width: 192px; height: 192px; display: block; background: white }
+#qr[hidden] { display: none }
+#message { min-height: 1.55rem; color: #ffcf8a }
+* { box-sizing:border-box }
+:root { --mint:#82f4cf; --line:#292e37; --dim:#a3acb9; background:#0c0e12; color:#f4f6fa; font:14px/1.55 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+body { max-width:1600px; margin:0 0 0 214px; padding:22px clamp(18px,4vw,64px) 60px }
+aside { position:fixed; inset:0 auto 0 0; width:214px; background:#101318; padding:26px 16px; border-right:1px solid var(--line); overflow:auto }
+#entries { max-height:340px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--mint); font:13px/1.9 Consolas,monospace }
+.brand { display:flex; gap:11px; align-items:center; font-weight:700; font-size:21px; letter-spacing:.06em; margin:0 10px 38px }
+.brand i { width:23px; height:28px; background:var(--mint); clip-path:polygon(34% 0,100% 0,61% 39%,93% 39%,0 100%,34% 52%,0 52%) }
+nav { display:grid; gap:5px }
+nav a { display:flex; align-items:center; gap:12px; padding:11px; color:var(--dim); border-radius:9px; white-space:nowrap }
+nav a:hover, nav a.current { background:#19312d; color:var(--mint) }
+nav svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+a { text-decoration:none }
+header,.row,#authenticate { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header { padding-bottom:20px; border-bottom:1px solid var(--line); margin-bottom:20px }
+h1 { margin:0; letter-spacing:-.04em; color:inherit; font-size:28px }
+h2 { font-size:17px; font-weight:600 }
+#authenticate { align-items:end }
+#authenticate label { margin:0; flex:1; min-width:180px }
+#message:empty,[hidden] { display:none!important }
+section { background:#13161c; border-color:var(--line); padding:22px; min-width:0; scroll-margin:20px }
+button,.action,input,select { border:1px solid #363c46; color:#f4f6fa; padding:10px 14px; border-radius:9px; background:#1b1f26 }
+button,.action { display:inline-block; margin:3px 3px 3px 0 }
+button.primary,.action.primary { background:var(--mint); color:#08241f; font-weight:600 }
+button:enabled:hover,.action:hover { border-color:var(--mint) }
+input,select { margin-top:5px; background:#0c0e12 }
+input[type=checkbox] { accent-color:var(--mint) }
+#network,#history,#lab { overflow:auto }
+#history tbody tr:hover { background:#192028 }
+#lab select { margin:5px 8px 5px 0 }
+#labStatus,#historyNote { margin:12px 0; color:var(--mint) }
+#comparison td:last-child { color:var(--mint); font-weight:600 }
+td,th { padding:12px 8px; white-space:nowrap; border-color:var(--line) }
+label,th,small,#connection,.muted { color:var(--dim); font-weight:400 }
+#connection.online,#result { color:var(--mint) }
+#connection:before { content:""; display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:currentColor }
+#overview { background:linear-gradient(135deg,#14252266,transparent 60%),#13161c }
+#outcome { display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:14px 0 20px }
+#outcome div { flex:1; min-width:min(100%,250px) }
+#headline { display:block; font-size:clamp(24px,3vw,38px); letter-spacing:-.035em; line-height:1.25 }
+#detail { margin:8px 0 0; color:var(--dim) }
+#verification { padding:6px 12px; border-radius:20px; color:var(--mint); background:#19312d }
+#verification.failed { color:#ffb7bf; background:#40242c }
+#summaryResult { margin:12px 0 0 }
+#rate { font-size:clamp(28px,4vw,43px); letter-spacing:-.04em }
+#trend { display:block; width:100%; height:150px; margin:8px 0; background:repeating-linear-gradient(0deg,#252d35 0 1px,transparent 1px 37px) }
+#metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; border-top:1px solid var(--line); padding-top:15px; margin-top:10px }
+#metrics b { display:block; font-size:21px; font-weight:600 }
+#running { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; padding:12px 16px; background:#142522; border-radius:10px }
+#running progress { flex:1; min-width:90px; height:8px }
+#split { display:flex; height:12px; border-radius:8px; overflow:hidden; margin:20px 0; background:var(--line) }
+#split span { background:var(--mint) }
+#split span:nth-child(2) { background:#84baff }
+#split span:nth-child(3) { background:#eab874 }
+#split span:nth-child(4) { background:#c59aff }
+#shares { white-space:pre-line; line-height:1.9 }
+#summaryText { overflow-wrap:anywhere }
+#studio,#pairing { grid-column:1/-1 }
+#start { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px }
+#start button { align-self:center }
+#pair { max-width:520px }
+#qr { margin:14px auto }
+#pairLink { margin-top:12px }
+#access { grid-column:1/-1 }
+@media(max-width:900px) {
+ aside { position:static; width:auto; padding:10px; border:0; margin-bottom:15px }
+ .brand { margin:4px 10px 14px }
+ nav { display:flex; overflow:auto }
+ body { margin:0; padding:14px }
+}
+@media(max-width:690px) {
+ main { grid-template-columns:minmax(0,1fr) }
+ #metrics { grid-template-columns:1fr 1fr }
+ section { padding:16px }
+}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand"><i></i>SWARM</div>
+<nav aria-label="Workspace">
+<a href="#overview"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</a>
+<a href="#studio"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/></svg>Compute Studio</a>
+<a href="#execution"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Live Execution</a>
+<a href="#network"><svg viewBox="0 0 24 24"><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4"/></svg>Device Network</a>
+<a href="#pairing"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h2"/></svg>Pair devices</a>
+<a href="#lab"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16V9m6 7V3m6 13v-5"/></svg>Benchmark Lab</a>
+<a href="#history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6m3-1v6l4 2"/></svg>Results History</a>
+<a href="#logs"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h12"/></svg>Activity Log</a>
+<a href="#integrations"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Integrations</a>
+<a href="#settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>Settings</a>
+</nav>
+</aside>
+<header><h1 id="pageTitle">Overview</h1><span id="connection">Console offline</span>
+<div><a class="action" href="#pairing">Pair device</a> <a class="action primary" href="#studio">+ New job</a></div></header>
+<p id="message" role="alert"></p>
+<a id="running" hidden href="#execution"><span id="runText"></span><progress id="runProgress" aria-label="Active job progress"></progress>View execution →</a>
+<main>
+<section id="access">
+<h2>Live host console</h2>
+<form id="authenticate">
+<label>Host control token <input id="token" type="password" required autocomplete="off"></label>
+<button>Connect console</button>
+</form>
+</section>
+<section class="wide" id="overview">
+<div class="row"><h2 id="overviewTitle">Compute throughput</h2><small id="updated">Waiting for connection</small></div>
+<div id="outcome" hidden>
+<div><strong id="headline"></strong><p id="detail"></p></div>
+<span id="verification" hidden></span>
+<button id="preview" hidden>View fractal</button>
+<button id="saveResult" hidden>Save report</button>
+</div>
+<div id="throughput">
+<strong id="rate">—</strong> <span class="muted" id="units">pixels/s</span>
+<canvas id="trend" aria-label="Committed work per second"></canvas>
+<div class="row"><small id="range"></small><small>Job average shown above</small></div>
+</div>
+<div id="metrics">
+<div><small>Connected slots</small><b id="connected">—</b></div>
+<div><small>Computing now</small><b id="computing">—</b></div>
+<div><small>Tiles committed</small><b id="tiles">—</b></div>
+<div><small id="timeLabel">Elapsed time</small><b id="elapsed">—</b></div>
+</div>
+</section>
+<section id="summary">
+<div class="row"><h2 id="jobTitle">Current job</h2><a href="#execution">View execution →</a></div>
+<p id="summaryText"></p>
+<progress id="summaryProgress" aria-label="Current job progress" value="0" max="1"></progress>
+<p id="summaryResult" class="muted"></p>
+</section>
+<section id="contribution">
+<div class="row"><h2>Work by source</h2><a href="#network">Device Network →</a></div>
+<div id="split" aria-hidden="true"><span id="localBar"></span><span id="remoteBar"></span><span id="internetBar"></span><span id="restoredBar"></span></div>
+<div id="shares" class="muted"></div>
+</section>
+<section class="wide" id="execution">
+<h2>Live Execution</h2>
+<p id="workload" class="muted"></p>
+<p id="status">Connect the console to see live data.</p>
+<progress id="progress" value="0" max="1" aria-label="Committed tiles"></progress>
+<p id="result"></p>
+<button data-action="pause" disabled>Pause</button>
+<button data-action="resume" disabled>Resume</button>
+<button data-action="cancel" disabled>Cancel</button>
+<button id="image" disabled>Show fractal</button>
+<button id="export" disabled>Save report</button>
+<canvas id="canvas" hidden aria-label="Reconstructed Mandelbrot image"></canvas>
+<div id="jobContributions" hidden style="overflow:auto;margin-top:1rem">
+<table>
+<caption>Committed work by source</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Tiles</th><th scope="col">Grid cells</th></tr></thead>
+<tbody id="contributionRows"></tbody>
+</table>
+</div>
+</section>
+<section class="wide" id="network">
+<h2>Device Network</h2>
+<p class="muted" id="workerNote"></p>
+<table>
+<thead><tr><th>Worker</th><th>Status</th><th>Committed tiles</th><th>Committed cells</th><th>Last batch</th><th>Compute / tile</th><th>Batch overhead</th><th>Reliability</th></tr></thead>
+<tbody id="workers"></tbody>
+</table>
+</section>
+<section id="pairing">
+<h2>Pair devices</h2>
+<form id="pair">
+<label>Laptop Wi-Fi IPv4 address <input id="address" list="addresses" required autocomplete="off" placeholder="Select or type the laptop address"></label>
+<datalist id="addresses"></datalist>
+<p id="addressHint" class="muted"></p>
+<button type="button" id="detect">Refresh addresses</button>
+<button>Generate pairing QR</button>
+<button id="rotate" type="button">Rotate join code</button>
+</form>
+<p><a id="pairLink" hidden></a></p>
+<img id="qr" alt="Worker pairing QR code" hidden>
+<p id="pairTime" class="muted"></p>
+<p><small>Scan on the phone, then tap Join to contribute.</small></p>
+<a href="/" target="_blank" rel="noopener">Open laptop worker</a>
+<hr>
+<h2>Invite over the internet</h2>
+<p class="muted">One remote worker per link. Share privately with someone you trust. The relay can read tasks and results.</p>
+<button id="invite" disabled>Create private link</button>
+<button id="revoke" disabled>Revoke link and disconnect</button>
+<p id="remoteNote" role="status"></p>
+<p id="inviteTime" class="muted"></p>
+<label id="inviteBox" hidden>One-use link · join within 15 minutes
+<input id="inviteLink" readonly autocomplete="off"></label>
+</section>
+<section id="studio">
+<h2>Compute Studio</h2>
+<div class="row">
+<button type="button" id="demoPreset">Load laptop + iPhone demo</button>
+<a href="#pairing">Pair devices</a>
+</div>
+<p id="demoHint" class="muted" role="status"></p>
+<form id="start">
+<label>Workload <select id="kernel"><option value="mandelbrot.v1">Mandelbrot fractal</option><option value="monte-carlo.v1">Monte Carlo π estimate</option></select></label>
+<label>Grid size <input id="size" type="number" min="64" max="1024" value="512" required></label>
+<label>Iterations or samples per cell <input id="iterations" type="number" min="1" max="4096" value="1024" required></label>
+<label>Scheduling <select id="scheduling"><option value="single">Single tile</option><option value="fixed">Fixed batch</option><option value="adaptive">Adaptive batch</option></select></label>
+<label>Execution <select id="backend_policy"><option value="auto">Automatic</option><option value="cpu">CPU only</option><option value="webgpu">Require WebGPU</option></select></label>
+<label>Expected workers (0 uses available workers) <input id="expected_workers" type="number" min="0" max="4" value="0" required></label>
+<button id="launch" class="primary">Start computation</button>
+</form>
+<p id="workerReadiness" class="muted">Connect the console to check workers.</p>
+</section>
+<section class="wide" id="lab">
+<div class="row"><h2>Benchmark Lab</h2><small>M4 · Mandelbrot · 1024 × 1024 · 4096 iterations</small></div>
+<p>Join one worker on the laptop. Run the baseline, then join the iPhone XR in Safari and repeat with both devices. Keep this tab open during the series.</p>
+<select id="setup" aria-label="Participating workers"><option value="1">Laptop only</option><option value="2">Laptop + phone</option></select>
+<select id="rounds" aria-label="Benchmark rounds"><option value="1">1 round · 3 jobs</option><option value="5">5 rounds · 15 jobs</option></select>
+<button class="primary" id="runLab" disabled>Run comparison</button>
+<button id="stopLab" disabled>Stop after current job</button>
+<p id="labStatus" role="status"></p>
+<table><thead><tr><th>Scheduler</th><th>Laptop median</th><th>Combined median</th><th>Speedup</th></tr></thead>
+<tbody id="comparison"></tbody></table>
+<p><small>Median of up to five latest eligible runs per setup and scheduler. Speedup divides laptop time by combined time. A value below 1× means the laptop finished faster alone.</small></p>
+</section>
+<section class="wide" id="history">
+<div class="row"><h2>Results History</h2><div><button id="reloadHistory" disabled>Refresh</button><button id="saveHistory" disabled>Export JSON</button></div></div>
+<p id="historyNote" role="status">Connect to view completed jobs.</p>
+<table><thead><tr><th>Started</th><th>Workload</th><th>Scheduler</th><th>Elapsed</th><th>Checksum</th><th>Benchmark eligibility</th><th>Report</th></tr></thead><tbody id="runs"></tbody></table>
+</section>
+<section class="wide" id="logs">
+<div class="row"><h2>Activity Log</h2><button id="saveLog" disabled>Export log</button></div>
+<p class="muted">Latest 200 changes observed by this console. Events between refreshes may be missed.</p>
+<pre id="entries" tabindex="0"></pre>
+</section>
+<section class="wide" id="integrations">
+<div class="row"><h2>Developer Integrations &amp; Job Queue</h2><button id="refreshApi" disabled>Refresh API state</button></div>
+<p class="muted" id="apiNote">Connect the console to manage scoped API keys, inspect queued jobs, and view supported kernels.</p>
+<div id="apiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:14px 0">
+<div>
+<h3>Scoped API Keys</h3>
+<form id="createTokenForm">
+<label>Token name <input id="tokenName" placeholder="e.g. render-pipeline" autocomplete="off"></label>
+<label>Rate limit / min <input id="tokenRate" type="number" min="1" max="10000" value="120"></label>
+<button id="createTokenBtn" type="submit" disabled>Issue API token</button>
+</form>
+<pre id="newTokenBox" hidden style="background:#0c0e12;padding:10px;border-radius:8px;overflow:auto;color:var(--mint)"></pre>
+<table><thead><tr><th>Name</th><th>Scopes</th><th>Status</th><th>Action</th></tr></thead><tbody id="tokenRows"></tbody></table>
+</div>
+<div>
+<h3>Python SDK Quickstart</h3>
+<pre style="background:#0c0e12;padding:12px;border-radius:8px;overflow:auto;font-size:12px;color:#d6e4f0">from swarm import SwarmClient
+
+client = SwarmClient("YOUR_TOKEN")
+print(client.resources()["healthy_workers"])
+
+job = client.submit("monte-carlo.v1", size=256, iterations=1024)
+snapshot = job.wait()
+grid = job.result()</pre>
+<h3>CLI Usage</h3>
+<pre style="background:#0c0e12;padding:12px;border-radius:8px;overflow:auto;font-size:12px;color:#d6e4f0">python -m packages.swarm_cli resources
+python -m packages.swarm_cli submit convolution.v1 --input-json task.json --wait</pre>
+</div>
+</div>
+<h3>Multi-Job Queue &amp; Recent Submissions</h3>
+<table><thead><tr><th>Job ID</th><th>Kernel</th><th>Priority</th><th>Status</th><th>Verification</th><th>Created</th></tr></thead><tbody id="apiJobRows"></tbody></table>
+<h3>Supported Kernels</h3>
+<table><thead><tr><th>Kernel</th><th>Backends</th><th>Output</th><th>Deterministic</th></tr></thead><tbody id="kernelRows"></tbody></table>
+</section>
+<section class="wide" id="settings">
+<h2>Settings</h2>
+<label>Dashboard refresh<select id="interval"><option value="700">700 ms · standard</option><option value="1500">1.5 seconds</option><option value="3000">3 seconds</option></select></label>
+<label>Default scheduler for new jobs<select id="preferred"><option value="single">Single tile</option><option value="fixed">Fixed batch</option><option value="adaptive">Adaptive batch</option></select></label>
+<p id="preferenceNote" class="muted">These two preferences are saved in this browser. Benchmark Lab controls its own scheduler.</p>
+<label><input type="checkbox" id="sound">Play a sound when a job finishes in this tab</label>
+<button id="lock" disabled>Lock console</button>
+<small>Clears the token and local activity. Running jobs continue. No further benchmark jobs will be launched by this tab.</small>
+</section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const controls = document.querySelectorAll('[data-action]');
+let token = '';
+let state;
+let generation = 0;
+let polling = null;
+let pairingId = 0;
+let pairVersion;
+let detection = 0;
+let suggestedAddress = '';
+let previous;
+const rates = [];
+let historyRuns = [];
+let historyReady = false;
+let historyVersion = 0;
+let series = null;
+const modes = ['single','fixed','adaptive'];
+const events = [];
+let previousSnapshot;
+
+function logEvent(message) {
+    events.unshift({time:new Date().toISOString(), message});
+    if (events.length > 200) events.pop();
+    $('entries').textContent = events.map(e => e.time + '  ' + e.message).join('\n');
+    $('saveLog').disabled = false;
+}
+
+function verificationBadge(report) {
+    if (!report) return null;
+    const status = report.verification_status;
+    if (status === 'verification_failed' || status === 'checksum_mismatch' || report.matches_reference === false) {
+        return {label: status === 'verification_failed' ? 'Spot-check failed' : 'Checksum mismatch', failed: true};
+    }
+    if (status === 'reference_matched' || report.matches_reference === true) {
+        return {label: 'Reference checksum matched', failed: false};
+    }
+    if (status === 'fully_verified') {
+        return {label: 'Fully verified', failed: false};
+    }
+    if (status === 'spot_checked') {
+        const count = report.spot_checked_tiles || 0;
+        return {label: 'Spot-checked (' + count + ')', failed: false};
+    }
+    if (status === 'structurally_valid_unverified') {
+        return {label: 'Structurally valid (unverified)', failed: false};
+    }
+    return null;
+}
+
+function kernelLabel(kernel) {
+    return kernel === 'monte-carlo.v1' ? 'Monte Carlo' : kernel === 'convolution.v1' ? 'Convolution' : 'Mandelbrot';
+}
+
+function observe(data) {
+    const before = previousSnapshot;
+    previousSnapshot = data;
+    if (!before) logEvent('Console connected');
+    const live = snapshot => new Map((snapshot?.workers || [])
+        .filter(w => w.status !== 'disconnected')
+        .map(w => [w.worker_id, w.peer + ' · ' + w.worker_id.slice(0,6)]));
+    const old = live(before);
+    const current = live(data);
+    for (const [id,label] of old) if (!current.has(id)) logEvent(label + ' disconnected');
+    for (const [id,label] of current) if (!old.has(id)) logEvent(label + (before ? ' joined' : ' connected'));
+    const {job,report} = data;
+    if (!job) return;
+    const prior = before?.job;
+    if (job.job_id !== prior?.job_id || job.status !== prior.status || job.paused !== prior.paused) {
+        const badge = verificationBadge(report);
+        logEvent([job.job_id.slice(0,8), job.kernel, report.scheduling,
+            job.paused ? 'paused' : job.status, job.committed_tasks + '/' + job.total_tasks + ' tiles',
+            badge ? badge.label.toLowerCase() : ''].filter(Boolean).join(' · '));
+    }
+}
+
+function drawTrend() {
+    if ($('overview').hidden || $('throughput').hidden) return;
+    const canvas = $('trend');
+    const scale = window.devicePixelRatio || 1;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    if (!rates.length) {
+        ctx.fillStyle = '#a3acb9';
+        ctx.font = '14px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No interval samples yet', width / 2, height / 2 - 10);
+        return;
+    }
+    const peak = Math.max(1, ...rates);
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#82f4cf66');
+    gradient.addColorStop(1, '#84baff08');
+    ctx.beginPath();
+    const values = rates.length === 1 ? [rates[0], rates[0]] : rates;
+    values.forEach((value, i) => {
+        const x = i * width / (values.length - 1);
+        const y = height - 3 - value / peak * (height - 10);
+        if (!i) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#82f4cf';
+    ctx.stroke();
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+}
+
+function showOutcome(data) {
+    const job = data?.job;
+    const report = data?.report;
+    const complete = job?.status === 'completed';
+    const recovered = !!job?.recovered;
+    const summary = !job || recovered;
+    $('throughput').hidden = summary;
+    $('outcome').hidden = !summary;
+    $('timeLabel').textContent = recovered ? 'Restored cells' : 'Elapsed time';
+    $('jobTitle').textContent = complete ? 'Completed job' : 'Current job';
+    $('overviewTitle').textContent = !job ? 'Workspace' : recovered ? 'Recovered job' : 'Compute throughput';
+    $('saveResult').hidden = !recovered || !complete;
+    $('preview').hidden = !recovered || !complete || job.kernel !== 'mandelbrot.v1';
+    const badge = verificationBadge(report);
+    const showBadge = badge && (complete || badge.failed);
+    $('verification').hidden = !showBadge;
+    $('verification').className = showBadge && badge.failed ? 'failed' : '';
+    $('verification').textContent = showBadge ? badge.label : '';
+    $('headline').textContent = '';
+    $('detail').textContent = '';
+    if (!job) {
+        $('headline').textContent = !data ? 'Console offline' : data.connected_workers ? 'Ready to compute' : 'Connect a worker';
+        $('detail').textContent = !data ? 'Sign in to see your workspace.' : data.connected_workers ?
+            'Choose a workload in Compute Studio.' : 'Open Pair devices to join from this laptop or scan a QR with your phone.';
+    } else if (recovered) {
+        const monte = job.kernel === 'monte-carlo.v1';
+        const dims = (report.width || report.size) + ' × ' + (report.height || report.size);
+        $('headline').textContent = monte && report.estimate_pi != null ?
+            'π ≈ ' + report.estimate_pi.toFixed(6) :
+            kernelLabel(job.kernel) + ' · ' + dims;
+        $('detail').textContent = report.committed_pixels.toLocaleString() +
+            ' cells committed. Original timing is unavailable after restart.';
+    }
+}
+
+function updateMetrics(data, rate) {
+    const {job, report, workers} = data;
+    showOutcome(data);
+    const monte = job?.kernel === 'monte-carlo.v1';
+    const multiplier = monte ? report.iterations : 1;
+    $('units').textContent = monte ? 'samples/s' : 'pixels/s';
+    $('rate').textContent = rate == null ? '—' : Math.round(rate * multiplier).toLocaleString();
+    $('connected').textContent = data.connected_workers;
+    $('computing').textContent = workers.filter(worker => worker.status === 'computing').length;
+    $('tiles').textContent = job ? job.committed_tasks + ' / ' + job.total_tasks : '—';
+    $('elapsed').textContent = !job ? '—' : job.recovered ? (report.restored_pixels ?? 0).toLocaleString() :
+        (data.elapsed_seconds ?? job.elapsed_ms / 1000).toFixed(2) + ' s';
+    const dims = report ? (report.width || report.size) + ' × ' + (report.height || report.size) : '';
+    $('workload').textContent = job && report ? [
+        monte ? 'Monte Carlo π' : kernelLabel(job.kernel), dims,
+        report.scheduling + ' scheduling', job.job_id.slice(0,8)
+    ].join(' · ') : '';
+    const connected = workers.filter(worker => worker.status !== 'disconnected');
+    const participants = new Set(connected.map(worker => worker.participant_id || worker.worker_id));
+    $('workerNote').textContent = workers.length ?
+        participants.size + ' active participant sessions · ' + connected.length +
+        ' connected workers. Each row is one logical worker.' : 'Pair a device or open the laptop worker.';
+    $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    if (job && !job.recovered) {
+        const sample = {ms: job.elapsed_ms, work: report.committed_pixels * multiplier};
+        if (previous && sample.ms > previous.ms) {
+            rates.push((sample.work - previous.work) * 1000 / (sample.ms - previous.ms));
+            if (rates.length > 60) rates.shift();
+        }
+        previous = sample;
+    }
+    $('range').textContent = rates.length ? 'Last ' + rates.length + (rates.length === 1 ? ' interval' : ' intervals') + ' · peak ' +
+        Math.round(Math.max(...rates)).toLocaleString() + ' ' + $('units').textContent :
+        job?.recovered ? 'Timing unavailable after recovery' :
+        job && !['queued','running'].includes(job.status) ? 'No intervals recorded for this run' : 'Waiting for job samples';
+    drawTrend();
+}
+
+function clearPairing() {
+    pairingId++;
+    pairVersion = undefined;
+    $('pairTime').textContent = '';
+    $('qr').hidden = true;
+    $('qr').removeAttribute('src');
+    $('pairLink').hidden = true;
+    $('pairLink').removeAttribute('href');
+    $('pairLink').textContent = '';
+    if (qrUrl) URL.revokeObjectURL(qrUrl);
+    qrUrl = null;
+}
+
+function offline(message) {
+    $('workerReadiness').textContent = 'Connect the console to check workers.';
+    showOutcome(null);
+    detection++;
+    suggestedAddress = '';
+    $('address').value = '';
+    $('addresses').replaceChildren();
+    $('addressHint').textContent = 'Connect the console to detect laptop addresses.';
+    invitationVersion++;
+    changingInvite = false;
+    $('invite').disabled = $('revoke').disabled = $('inviteBox').hidden = true;
+    $('inviteLink').value = $('remoteNote').textContent = '';
+    $('inviteTime').textContent = '';
+    $('running').hidden = true;
+    $('runText').textContent = '';
+    $('runProgress').value = $('summaryProgress').value = 0;
+    $('summaryText').textContent = 'Connect to see the current job.';
+    $('summaryResult').textContent = '';
+    showShares([]);
+    showJobContributions();
+    previousSnapshot = undefined;
+    events.length = 0;
+    $('entries').textContent = 'Connect to see activity.';
+    $('saveLog').disabled = $('lock').disabled = true;
+    historyVersion++;
+    historyReady = false;
+    series = null;
+    historyRuns = [];
+    $('runs').replaceChildren();
+    $('comparison').replaceChildren();
+    $('historyNote').textContent = 'Connect to view completed jobs.';
+    $('labStatus').textContent = '';
+    for (const id of ['runLab','stopLab','reloadHistory','saveHistory','refreshApi','createTokenBtn']) $(id).disabled = true;
+    $('tokenRows').replaceChildren();
+    $('apiJobRows').replaceChildren();
+    $('kernelRows').replaceChildren();
+    $('newTokenBox').hidden = true;
+    $('newTokenBox').textContent = '';
+    $('apiNote').textContent = 'Connect the console to manage scoped API keys, inspect queued jobs, and view supported kernels.';
+    generation++;
+    token = '';
+    state = null;
+    lastJob = lastStatus = previous = undefined;
+    rates.length = 0;
+    imageRequest++;
+    clearPairing();
+    $('canvas').hidden = true;
+    $('access').hidden = false;
+    $('connection').classList.remove('online');
+    $('connection').textContent = 'Console offline';
+    $('updated').textContent = 'Waiting for a connection';
+    $('range').textContent = 'Waiting for job samples';
+    $('units').textContent = '';
+    $('status').textContent = 'Connect the console to see live data.';
+    $('progress').value = 0;
+    $('result').textContent = $('workload').textContent = '';
+    $('workerNote').textContent = 'Connect to see worker contributions.';
+    $('workers').replaceChildren();
+    for (const id of ['connected','computing','tiles','elapsed','rate']) $(id).textContent = '—';
+    for (const button of document.querySelectorAll('#execution button,#pair button,#launch')) button.disabled = true;
+    $('message').textContent = message;
+    drawTrend();
+}
+
+let audio;
+let lastJob;
+let lastStatus;
+let qrUrl;
+let imageRequest = 0;
+
+async function request(path, options = {}) {
+    const version = generation;
+    const response = await fetch('/benchmark/' + path, {
+        ...options, signal: AbortSignal.timeout(6000), cache: 'no-store', headers: {'x-host-token': token}
+    });
+    if (generation !== version) throw new Error('Session changed');
+    if (response.status === 403) {
+        const message = 'Host access denied. Connect with the current server token.';
+        offline(message);
+        throw new Error(message);
+    }
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(typeof error.detail === 'string' ? error.detail : 'Request failed (HTTP ' + response.status + ').');
+    }
+    return response;
+}
+
+function showError(error) {
+    $('message').textContent = error.message;
+}
+
+function showJobContributions(job, workers = [], restored = 0) {
+    const rows = $('contributionRows');
+    rows.replaceChildren();
+    $('jobContributions').hidden = !job;
+    if (!job) return;
+    const devices = new Map();
+    for (const worker of workers) {
+        if (!worker.committed_pixels) continue;
+        const totals = devices.get(worker.peer) || {tiles:0, cells:0};
+        totals.tiles += worker.completed_tasks ?? 0;
+        totals.cells += worker.committed_pixels;
+        devices.set(worker.peer, totals);
+    }
+    for (const [peer, {tiles, cells}] of devices) {
+        const label = peer === 'host' ? 'Laptop' : peer === 'internet-1' ? 'Internet relay' :
+            peer.startsWith('remote-') ? 'LAN peer ' + peer.slice(7) : 'Unidentified device';
+        addRow('contributionRows', [label, tiles.toLocaleString(), cells.toLocaleString()]);
+    }
+    if (restored) addRow('contributionRows', ['Restored from SQLite', '—', restored.toLocaleString()]);
+    if (!devices.size && !restored) addRow('contributionRows', ['No committed work yet', '—', '—']);
+}
+
+function showShares(workers, restored = 0) {
+    const amounts = [0,0,0,restored];
+    for (const worker of workers) {
+        const source = worker.peer === 'host' ? 0 : worker.peer === 'internet-1' ? 2 : 1;
+        amounts[source] += worker.committed_pixels || 0;
+    }
+    const total = amounts.reduce((a,b) => a+b, 0);
+    const lines = [];
+    for (const [i,label] of ['Laptop','LAN workers','Internet relay','Restored'].entries()) {
+        const percent = total ? 100 * amounts[i] / total : 0;
+        $(['localBar','remoteBar','internetBar','restoredBar'][i]).style.width = percent + '%';
+        if (i < 2 || amounts[i]) lines.push(label + ' · ' + amounts[i].toLocaleString() +
+            ' cells · ' + percent.toFixed(1) + '%');
+    }
+    $('shares').textContent = total ? lines.join('\n') : 'No committed work yet.';
+}
+
+function render(data) {
+    showWorkerReadiness(data);
+    if (!changingInvite) showRemote(data);
+    observe(data);
+    $('lock').disabled = false;
+    const {job, report} = data;
+    const first = !$('access').hidden;
+    if (first) detectAddresses();
+    const finished = job?.status === 'completed' &&
+        (job.job_id !== lastJob || lastStatus !== 'completed');
+    $('access').hidden = true;
+    $('connection').textContent = 'Live host console';
+    $('connection').classList.add('online');
+    for (const button of document.querySelectorAll('#pair button')) button.disabled = false;
+    if (job?.job_id !== lastJob) {
+        previous = undefined;
+        rates.length = 0;
+        imageRequest++;
+        $('canvas').hidden = true;
+    }
+    if (job?.job_id === lastJob && lastStatus && lastStatus !== 'completed' &&
+        job?.status === 'completed' && $('sound').checked && audio?.state === 'running') {
+        const tone = audio.createOscillator();
+        const gain = audio.createGain();
+        gain.gain.value = .05;
+        tone.frequency.value = 600;
+        tone.connect(gain).connect(audio.destination);
+        tone.start();
+        tone.stop(audio.currentTime + .18);
+    }
+    lastJob = job?.job_id;
+    lastStatus = job?.status;
+    const active = job && ['queued','running'].includes(job.status);
+    $('status').textContent = job
+        ? data.connected_workers + ' connected · ' + (job.paused ? 'paused' : job.status) +
+          ' · ' + job.committed_tasks + '/' + job.total_tasks + ' tiles' + (job.error ? ' · ' + job.error : '')
+        : data.connected_workers + ' connected · no job';
+    $('progress').max = job?.total_tasks ?? 1;
+    $('progress').value = job?.committed_tasks ?? 0;
+    const result = [];
+    if (report?.archive_failed) result.push('Archive failed. Save this report before starting another job.');
+    if (report?.restored_pixels) result.push(report.restored_pixels.toLocaleString() + ' cells restored from SQLite');
+    if (report?.estimate_pi != null) result.push('π ≈ ' + report.estimate_pi.toFixed(6));
+    const badge = verificationBadge(report);
+    if (badge) result.push(badge.label);
+    if (active && data.compatible_workers === 0) {
+        const grace = data.worker_loss_grace_seconds != null ? ' (' + data.worker_loss_grace_seconds.toFixed(1) + ' s left)' : '';
+        result.push((job.backend_policy === 'webgpu' ? 'Waiting for a WebGPU worker' : 'Waiting for compatible workers') + grace);
+    }
+    if (job?.kernel === 'monte-carlo.v1') {
+        for (const [backend, label] of [['cpu', 'CPU'], ['webgpu', 'WebGPU']]) {
+            const tiles = data.workers.reduce((total, worker) => total + (worker.tiles_by_backend?.[backend] ?? 0), 0);
+            if (tiles) result.push(label + ' reported ' + tiles.toLocaleString() + (tiles === 1 ? ' tile' : ' tiles'));
+        }
+    }
+    if (data.elapsed_seconds != null) result.push(data.elapsed_seconds.toFixed(3) + ' seconds');
+    const rate = report?.pixels_per_second ??
+        (active && !job.recovered && job.elapsed_ms > 0 && report?.committed_pixels
+            ? report.committed_pixels * 1000 / job.elapsed_ms : null);
+    updateMetrics(data, rate);
+    if (rate != null) {
+        const units = job.kernel === 'monte-carlo.v1' ? 'cells/s' : 'pixels/s';
+        result.push(Math.round(rate).toLocaleString() + ' committed ' + units);
+    }
+    $('result').textContent = result.join(' · ');
+    $('summaryText').textContent = job ? $('workload').textContent : 'No job yet. Open Compute Studio to begin.';
+    $('summaryResult').textContent = [$('status').textContent, $('result').textContent].filter(Boolean).join(' · ');
+    for (const id of ['summaryProgress','runProgress']) {
+        $(id).max = job?.total_tasks ?? 1;
+        $(id).value = job?.committed_tasks ?? 0;
+    }
+    $('runText').textContent = active ? $('status').textContent : '';
+    $('running').hidden = !active || !$('execution').hidden;
+    showShares(data.workers, report?.restored_pixels);
+    showJobContributions(job, data.workers, report?.restored_pixels);
+    $('launch').disabled = Boolean(active || series);
+    $('runLab').disabled = !historyReady || $('launch').disabled;
+    $('reloadHistory').disabled = $('refreshApi').disabled = $('createTokenBtn').disabled = false;
+    if (first || finished) {
+        loadHistory();
+        if (!$('integrations').hidden) loadIntegrations();
+    }
+    if (series && series.jobId) advanceSeries(data);
+    $('image').disabled = job?.status !== 'completed' || job.kernel !== 'mandelbrot.v1';
+    $('export').disabled = !job;
+    for (const button of controls) {
+        button.disabled = !active || (button.dataset.action === 'pause' && job.paused) ||
+            (button.dataset.action === 'resume' && !job.paused);
+    }
+    $('workers').replaceChildren();
+    for (const worker of data.workers) {
+        const row = $('workers').insertRow();
+        const ms = value => Number.isFinite(value) ? value.toFixed(1) + ' ms' : null;
+        const participant = worker.participant_id ? ' · session ' + worker.participant_id.slice(0, 8) : '';
+        const backend = worker.preferred_backend === 'webgpu' ? ' · WebGPU preferred' :
+            worker.preferred_backend === 'cpu' ? ' · CPU' : '';
+        const rel = Number.isFinite(worker.reliability_score) ? Math.round(worker.reliability_score * 100) + '%' : null;
+        for (const value of [worker.peer + participant + ' · worker ' + worker.worker_id.slice(0, 6) + backend, worker.status,
+            worker.completed_tasks, worker.committed_pixels, worker.last_batch_size,
+            ms(worker.compute_ms_per_tile), ms(worker.batch_overhead_ms), rel]) {
+            row.insertCell().textContent = value ?? '—';
+        }
+    }
+}
+
+async function refresh() {
+    const version = generation;
+    if (!token || polling === version) return;
+    const sampleId = series?.jobId;
+    const currentPair = pairingId;
+    const inviteAtRequest = invitationVersion;
+    polling = version;
+    try {
+        const snapshot = await (await request('status')).json();
+        if (generation !== version) return;
+        if (inviteAtRequest !== invitationVersion || (series && series.jobId !== sampleId)) return;
+        state = snapshot;
+        if (currentPair === pairingId && pairVersion && snapshot.pairing_version) {
+            if (pairVersion !== snapshot.pairing_version || snapshot.pairing_seconds <= 0) {
+                clearPairing();
+                $('pairTime').textContent = 'Join code expired or changed. Generate a new QR.';
+            } else {
+                displayPairTime(snapshot.pairing_seconds);
+            }
+        }
+        render(state);
+    } catch (error) {
+        if (generation === version) offline('Live status unavailable. Check the coordinator and reconnect. ' + error.message);
+    } finally {
+        if (polling === version) polling = null;
+    }
+}
+
+$('authenticate').onsubmit = event => {
+    event.preventDefault();
+    generation++;
+    token = $('token').value.trim();
+    $('token').value = '';
+    $('message').textContent = '';
+    refresh();
+};
+
+$('start').onsubmit = async event => {
+    event.preventDefault();
+    if (series) return;
+    const query = new URLSearchParams({next_run: true});
+    for (const key of ['kernel','size','iterations','scheduling','expected_workers']) query.set(key, $(key).value);
+    if ($('backend_policy').value && $('backend_policy').value !== 'auto') {
+        query.set('backend_policy', $('backend_policy').value);
+    }
+    try {
+        await request('start?' + query, {method:'POST'});
+        location.hash = 'execution';
+        $('message').textContent = '';
+        refresh();
+    } catch (error) { showError(error); }
+};
+
+$('demoPreset').onclick = () => {
+    $('kernel').value = 'mandelbrot.v1';
+    $('size').value = '512';
+    $('iterations').value = '1024';
+    $('scheduling').value = 'single';
+    $('backend_policy').value = 'auto';
+    $('expected_workers').value = '0';
+    $('demoHint').textContent = 'Join from the laptop and iPhone. Confirm both participant sessions in Device Network, then start with the available workers. Check the reference checksum in Live Execution.';
+    showWorkerReadiness(state);
+};
+
+function showWorkerReadiness(data) {
+    if (!data) return;
+    const count = data.connected_workers;
+    const expected = Number($('expected_workers').value);
+    const label = $('workerReadiness');
+    const policy = $('backend_policy').value;
+    const kernel = $('kernel').value;
+    if (policy === 'webgpu' && kernel !== 'monte-carlo.v1') {
+        label.textContent = 'This workload has no WebGPU implementation.';
+        return;
+    }
+    const compatible = data.workers.filter(worker => worker.status !== 'disconnected' &&
+        (!Array.isArray(worker.kernels) || worker.kernels.includes(kernel)) &&
+        (policy === 'webgpu' ? worker.preferred_backend === 'webgpu' :
+            policy === 'cpu' ? ['cpu', 'webgpu'].includes(worker.preferred_backend) : true)).length;
+    if ($('expected_workers').value === '0') {
+        label.textContent = compatible ? compatible + ' compatible workers available.' :
+            'Join a compatible worker from Pair devices.';
+        return;
+    }
+    if (!Number.isInteger(expected) || expected < 1 || expected > 4) {
+        label.textContent = count + ' connected. Choose 0 for automatic selection or enter 1 to 4.';
+        return;
+    }
+    if (count !== expected) {
+        label.textContent = count + ' connected / ' + expected + ' expected. ' +
+            (count < expected ? 'Join more workers from Pair devices.' : 'Disconnect extra workers or update the expected count.');
+        return;
+    }
+    label.textContent = compatible !== count ? 'A connected worker does not support this workload or backend policy.' :
+        count + ' of ' + expected + ' workers connected.';
+}
+
+for (const id of ['expected_workers','kernel','backend_policy']) {
+    $(id).addEventListener('input', () => showWorkerReadiness(state));
+}
+
+for (const button of controls) {
+    button.onclick = async () => {
+        try {
+            await request('control/' + button.dataset.action, {method:'POST'});
+            $('message').textContent = '';
+            refresh();
+        } catch (error) { showError(error); }
+    };
+}
+
+function displayPairTime(seconds) {
+    $('pairTime').textContent = 'LAN code expires in ' + Math.floor(seconds / 60) + ':' +
+        String(seconds % 60).padStart(2,'0') + '. Connected workers can continue.';
+}
+
+async function detectAddresses() {
+    const id = ++detection;
+    $('addressHint').textContent = 'Checking laptop addresses…';
+    try {
+        const {addresses} = await (await request('addresses')).json();
+        if (id !== detection) return;
+        const options = addresses.map(ip => {
+            const option = document.createElement('option');
+            option.value = ip;
+            return option;
+        });
+        $('addresses').replaceChildren(...options);
+        const field = $('address');
+        if (!field.value || field.value === suggestedAddress) {
+            suggestedAddress = addresses.length === 1 ? addresses[0] : '';
+            if (field.value !== suggestedAddress) clearPairing();
+            field.value = suggestedAddress;
+        }
+        $('addressHint').textContent = addresses.length === 1 ?
+            'Detected ' + addresses[0] + '. Confirm it belongs to the network shared with your phone.' :
+            addresses.length ? 'Choose your Wi-Fi address. VPN and virtual adapters may also appear.' :
+            'No address detected. Enter the Wi-Fi IPv4 address shown by ipconfig.';
+    } catch {
+        if (id === detection) $('addressHint').textContent = 'Enter the Wi-Fi IPv4 address shown by ipconfig.';
+    }
+}
+$('detect').onclick = detectAddresses;
+$('address').oninput = () => { suggestedAddress = ''; clearPairing(); };
+
+async function pair(rotate) {
+    const query = new URLSearchParams({address: $('address').value.trim(), rotate});
+    $('message').textContent = '';
+    clearPairing();
+    const id = pairingId;
+    try {
+        const details = await (await request('session?' + query, {method:'POST'})).json();
+        if (id !== pairingId) return;
+        pairVersion = details.version;
+        if (pairVersion) {
+            query.set('version', pairVersion);
+            displayPairTime(details.expires_in);
+        }
+        const link = $('pairLink');
+        link.href = details.url;
+        link.textContent = details.url;
+        link.hidden = false;
+        query.delete('rotate');
+        const qr = await request('qr?' + query, {method:'POST'});
+        const blob = await qr.blob();
+        if (id !== pairingId) return;
+        qrUrl = URL.createObjectURL(blob);
+        $('qr').src = qrUrl;
+        $('qr').hidden = false;
+        logEvent(rotate ? 'Join code rotated and QR generated' : 'Pairing QR generated');
+    } catch (error) {
+        if (id !== pairingId) return;
+        if (error.message.includes('Join code changed')) clearPairing();
+        showError(error);
+    }
+}
+$('pair').onsubmit = event => { event.preventDefault(); pair(false); };
+$('rotate').onclick = () => pair(true);
+let invitationVersion = 0;
+let changingInvite = false;
+function showRemote(data) {
+    const joined = data.workers.some(w => w.peer === 'internet-1' && w.status !== 'disconnected');
+    const seconds = data.remote_join_seconds;
+    $('inviteTime').textContent = data.remote_active && !joined && Number.isInteger(seconds)
+        ? 'Join window · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') + ' remaining'
+        : '';
+    $('invite').disabled = !data.remote_available || !!data.remote_active;
+    $('revoke').disabled = !data.remote_active;
+    if (!data.remote_active || joined) {
+        $('inviteLink').value = '';
+        $('inviteBox').hidden = true;
+    }
+    $('remoteNote').textContent = !data.remote_available ? (data.remote_issue || 'Remote sharing is disabled on this coordinator.') :
+        joined ? 'Remote worker connected.' : data.remote_active ? 'Waiting for a remote worker. Revoke to issue another link.' :
+        'Ready to invite one worker.';
+}
+async function changeInvite(revoke) {
+    const version = ++invitationVersion;
+    changingInvite = true;
+    $('invite').disabled = $('revoke').disabled = true;
+    try {
+        const details = await (await request('remote?revoke=' + revoke, {method:'POST'})).json();
+        if (version !== invitationVersion) return;
+        $('inviteLink').value = details.url || '';
+        $('inviteBox').hidden = !details.url;
+        $('message').textContent = '';
+        logEvent(revoke ? 'Remote access revoked' : 'Remote invitation created');
+    } catch (error) {
+        if (version === invitationVersion) showError(error);
+    } finally {
+        if (version === invitationVersion) {
+            invitationVersion++;
+            changingInvite = false;
+            refresh();
+        }
+    }
+}
+$('invite').onclick = () => changeInvite(false);
+$('revoke').onclick = () => changeInvite(true);
+$('inviteLink').onclick = () => $('inviteLink').select();
+$('sound').onchange = () => {
+    if (!$('sound').checked) return;
+    audio ??= new AudioContext();
+    audio.resume().catch(showError);
+};
+
+$('export').onclick = () => downloadReport(state, state.job.job_id);
+$('saveResult').onclick = () => $('export').click();
+$('preview').onclick = () => {
+    location.hash = 'execution';
+    $('image').click();
+};
+function downloadReport(data, name) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'swarm-' + name + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('image').onclick = async () => {
+    const id = ++imageRequest;
+    try {
+        const response = await request('image');
+        const size = Number(response.headers.get('X-Image-Size'));
+        const pixels = new Uint8Array(await response.arrayBuffer());
+        if (id !== imageRequest) return;
+        const canvas = $('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(size,size);
+        pixels.forEach((value,index) => image.data.set([value,value,value,255],index*4));
+        ctx.putImageData(image,0,0);
+        canvas.hidden = false;
+    } catch (error) { showError(error); }
+};
+
+function setupFor(workers) {
+    const host = workers.filter(w => w.peer === 'host').length;
+    if (host !== 1) return 0;
+    if (workers.length === 1) return 1;
+    return workers.length === 2 && workers.some(w => w.peer.startsWith('remote-')) ? 2 : 0;
+}
+
+function exclusion({job, report:r, workers, elapsed_seconds:seconds}) {
+    if (job.status !== 'completed') return job.status;
+    if (job.kernel !== 'mandelbrot.v1' || r.size !== 1024 || r.iterations !== 4096) return 'Different workload';
+    if (r.matches_reference !== true || job.committed_tasks !== 256) return 'Unverified output';
+    if (job.recovered || !Number.isFinite(seconds) || seconds <= 0) return 'No valid timing';
+    if (r.was_paused) return 'Paused';
+    if (r.archive_failed) return 'Archive failed';
+    if (!setupFor(workers)) return 'Other setup';
+    if (r.late_contributor || r.initial_workers?.length !== workers.length ||
+        workers.some(w => !r.initial_workers.includes(w.worker_id) ||
+            w.status === 'disconnected' || !w.committed_pixels)) return 'Worker change or idle';
+    return '';
+}
+
+function addRow(id, values) {
+    const row = $(id).insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+    return row;
+}
+
+function summarize(values) {
+    if (!values.length) return {label:'—'};
+    const times = values.slice(0,5).sort((a,b) => a-b);
+    const n = times.length;
+    const median = (times[Math.floor(n/2)] + times[Math.floor((n-1)/2)]) / 2;
+    return {median, label: median.toFixed(3) + ' s · n=' + n +
+        (n > 1 ? ' (' + times[0].toFixed(2) + '–' + times[n-1].toFixed(2) + ' s)' : '')};
+}
+
+function renderHistory({runs,persistent}) {
+    historyReady = true;
+    $('runLab').disabled = $('launch').disabled;
+    if (!series && $('labStatus').textContent.startsWith('History unavailable')) $('labStatus').textContent = '';
+    historyRuns = runs;
+    $('runs').replaceChildren();
+    $('comparison').replaceChildren();
+    $('saveHistory').disabled = !runs.length;
+    $('historyNote').textContent = runs.length + ' completed jobs · ' +
+        (persistent ? 'SQLite archive' : 'This server session only') + ' · latest 100';
+    const groups = new Map(modes.map(mode => [mode, [[],[]]]));
+    for (const run of runs) {
+        const {job, report:r, workers, elapsed_seconds:seconds} = run;
+        const reason = exclusion(run);
+        const count = setupFor(workers);
+        if (!reason) groups.get(r.scheduling)[count-1].push(seconds);
+        const histBadge = verificationBadge(r);
+        const row = addRow('runs', [
+            new Date(job.created_at).toLocaleString(),
+            kernelLabel(job.kernel) + ' · ' + (r.width || r.size) + ' × ' + (r.height || r.size) +
+                (job.kernel === 'convolution.v1' ? '' : ' / ' + r.iterations),
+            r.scheduling, seconds == null ? '—' : seconds.toFixed(3) + ' s',
+            histBadge ? histBadge.label : 'No reference',
+            reason || (count === 1 ? 'Laptop' : 'Laptop + phone')
+        ]);
+        const button = document.createElement('button');
+        button.textContent = 'Save ' + job.job_id.slice(0,8);
+        button.onclick = () => downloadReport(run, job.job_id);
+        row.insertCell().appendChild(button);
+    }
+    for (const [mode, sets] of groups) {
+        const [solo, both] = sets.map(summarize);
+        addRow('comparison',[mode, solo.label, both.label, solo.median && both.median ?
+            (solo.median / both.median).toFixed(2) + '×' : '—']);
+    }
+}
+
+async function loadHistory() {
+    const version = ++historyVersion;
+    try {
+        const data = await (await request('history')).json();
+        if (version === historyVersion) renderHistory(data);
+    } catch (error) {
+        if (version !== historyVersion) return;
+        historyReady = false;
+        $('runLab').disabled = true;
+        $('saveHistory').disabled = true;
+        $('runs').replaceChildren();
+        $('comparison').replaceChildren();
+        $('historyNote').textContent = 'History unavailable. If the coordinator predates Results History, restart it and reconnect. ' + error.message;
+        if (series) endSeries($('historyNote').textContent);
+        else $('labStatus').textContent = $('historyNote').textContent;
+    }
+}
+$('reloadHistory').onclick = loadHistory;
+$('saveHistory').onclick = () => downloadReport(historyRuns,'history');
+
+function endSeries(message) {
+    series = null;
+    $('labStatus').textContent = message;
+    $('stopLab').disabled = true;
+    $('launch').disabled = !state || ['queued','running'].includes(state.job?.status);
+    $('runLab').disabled = !historyReady || $('launch').disabled;
+}
+
+async function startSample(batch) {
+    const index = batch.index;
+    const mode = modes[(index + Math.floor(index / 3)) % 3];
+    batch.jobId = null;
+    $('labStatus').textContent = 'Job ' + (index+1) + ' of ' + batch.total + ' · ' + mode;
+    const query = new URLSearchParams({size:1024,iterations:4096,expected_workers:batch.count,
+        scheduling:mode,next_run:true});
+    try {
+        const job = await (await request('start?' + query,{method:'POST'})).json();
+        if (series !== batch) return;
+        batch.jobId = job.job_id;
+        batch.deadline = Date.now() + 120000;
+    } catch (error) {
+        if (series === batch) endSeries('Series stopped. Check Live Execution. ' + error.message);
+    }
+}
+
+function advanceSeries(data) {
+    const batch = series;
+    if (data.job?.job_id !== batch.jobId) return endSeries('Job changed. Series stopped.');
+    if (Date.now() > batch.deadline) return endSeries('Series timed out. Check Live Execution for the current job.');
+    if (['queued','running'].includes(data.job.status)) return;
+    const reason = exclusion(data);
+    if (reason) return endSeries('Series stopped · ' + reason);
+    if (data.workers.length !== batch.count || data.workers.some(w => !batch.ids.has(w.worker_id)))
+        return endSeries('Series stopped · workers changed');
+    if (++batch.index === batch.total) return endSeries('Complete · ' + batch.total + ' verified jobs');
+    startSample(batch);
+}
+
+$('runLab').onclick = () => {
+    if (!state || series || $('runLab').disabled) return;
+    const count = Number($('setup').value);
+    const live = state.workers.filter(w => w.status !== 'disconnected');
+    if (setupFor(live) !== count || state.connected_workers !== count)
+        return endSeries('Join one laptop worker and, for combined runs, one phone worker.');
+    series = {index:0, total:3*Number($('rounds').value), count, ids:new Set(live.map(w => w.worker_id))};
+    $('runLab').disabled = $('launch').disabled = true;
+    $('stopLab').disabled = false;
+    startSample(series);
+};
+$('stopLab').onclick = () => endSeries('No further jobs will start. Check Live Execution for the current job.');
+
+
+function selectPage() {
+    const pages = new Map([
+        ['overview','Overview'], ['studio','Compute Studio'], ['execution','Live Execution'],
+        ['network','Device Network'], ['pairing','Pair devices'], ['lab','Benchmark Lab'],
+        ['history','Results History'], ['logs','Activity Log'], ['integrations','Integrations'], ['settings','Settings']
+    ]);
+    const requested = (location.hash || '').slice(1);
+    const page = pages.has(requested) ? requested : 'overview';
+    $('pageTitle').textContent = pages.get(page);
+    for (const id of pages.keys()) $(id).hidden = id !== page;
+    $('summary').hidden = $('contribution').hidden = page !== 'overview';
+    $('running').hidden = page === 'execution' || !$('runText').textContent;
+    for (const link of document.querySelectorAll('nav a')) {
+        const current = link.hash === '#' + page;
+        link.classList.toggle('current', current);
+        if (current) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    window.scrollTo(0,0);
+    drawTrend();
+    if (page === 'integrations' && token) loadIntegrations();
+}
+async function apiFetch(path, options = {}) {
+    const version = generation;
+    const response = await fetch('/api/v1/' + path, {
+        ...options, signal: AbortSignal.timeout(6000), cache: 'no-store',
+        headers: {'x-host-token': token, ...(options.headers || {})}
+    });
+    if (generation !== version) throw new Error('Session changed');
+    if (response.status === 403) {
+        const message = 'Host access denied. Connect with the current server token.';
+        offline(message);
+        throw new Error(message);
+    }
+    if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        const msg = typeof detail.detail === 'string'
+            ? detail.detail
+            : Array.isArray(detail.detail)
+                ? detail.detail.map(item => item.msg || JSON.stringify(item)).join('; ')
+                : 'API request failed (HTTP ' + response.status + ')';
+        throw new Error(msg);
+    }
+    return response.json();
+}
+async function loadIntegrations() {
+    if (!token) return;
+    try {
+        const [kernels, jobs, tokens] = await Promise.all([
+            apiFetch('kernels'), apiFetch('jobs?limit=25'), apiFetch('tokens')
+        ]);
+        $('kernelRows').replaceChildren();
+        for (const k of kernels.kernels || []) {
+            addRow('kernelRows', [k.id, (k.backends || []).join(', '), k.output_encoding, k.deterministic ? 'Yes' : 'Tolerance']);
+        }
+        $('apiJobRows').replaceChildren();
+        for (const j of jobs.jobs || []) {
+            addRow('apiJobRows', [j.job_id.slice(0, 8), j.kernel, j.priority ?? 50, j.status, j.verification_status ?? 'unverified', j.created_at]);
+        }
+        $('tokenRows').replaceChildren();
+        for (const t of tokens.tokens || []) {
+            const row = addRow('tokenRows', [t.name, (t.scopes || []).join(', '), t.revoked_at ? 'Revoked' : 'Active']);
+            const cell = row.insertCell();
+            if (!t.revoked_at) {
+                const btn = document.createElement('button');
+                btn.textContent = 'Revoke';
+                btn.onclick = async () => {
+                    if (!confirm('Revoke API token "' + t.name + '"?')) return;
+                    try {
+                        await apiFetch('tokens/' + t.token_id, {method: 'DELETE'});
+                        loadIntegrations();
+                    } catch (error) { showError(error); }
+                };
+                cell.appendChild(btn);
+            } else {
+                cell.textContent = '—';
+            }
+        }
+        $('apiNote').textContent = 'API v1 online · queue depth ' + (jobs.queue_depth ?? 0);
+    } catch (error) { showError(error); }
+}
+$('refreshApi').onclick = loadIntegrations;
+$('createTokenForm').onsubmit = async event => {
+    event.preventDefault();
+    const name = $('tokenName').value.trim();
+    if (!name) { showError(new Error('Enter a name for the API token.')); return; }
+    try {
+        const created = await apiFetch('tokens', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, rate_limit_per_min: Number($('tokenRate').value) || 120})
+        });
+        $('tokenName').value = '';
+        $('newTokenBox').hidden = false;
+        $('newTokenBox').textContent = 'Token (shown once): ' + created.token;
+        loadIntegrations();
+    } catch (error) { showError(error); }
+};
+window.addEventListener('hashchange', selectPage);
+window.addEventListener('resize', drawTrend);
+async function connectFromLauncher() {
+    if (!location.hash?.startsWith('#launch=')) return;
+    const code = location.hash.slice(8);
+    history.replaceState(null, '', '/host#overview');
+    const version = generation;
+    $('message').textContent = 'Connecting to the laptop…';
+    try {
+        const response = await fetch('/benchmark/launch', {
+            method:'POST', headers:{'x-launch-code':code}, cache:'no-store',
+            redirect:'error', signal:AbortSignal.timeout(6000)
+        });
+        if (!response.ok) throw new Error();
+        const value = await response.text();
+        if (version !== generation) return;
+        if (!/^[a-f0-9]{32}$/.test(value)) throw new Error();
+        token = value;
+        $('message').textContent = '';
+        await refresh();
+    } catch {
+        if (version === generation) offline('Automatic sign-in unavailable. Enter the host token from the terminal.');
+    }
+}
+offline('');
+connectFromLauncher();
+selectPage();
+$('lock').onclick = () => {
+    offline('Console locked. Enter the host token to reconnect.');
+    location.hash = 'access';
+};
+$('saveLog').onclick = () => downloadReport(events,'activity');
+const intervals = ['700','1500','3000'];
+let timer;
+function scheduleRefresh() {
+    if (timer !== undefined) clearInterval(timer);
+    timer = setInterval(refresh, Number($('interval').value));
+}
+for (const [id, choices] of [['interval',intervals], ['preferred',modes]]) {
+    const key = 'swarm.host.' + id;
+    let saved;
+    try { saved = localStorage.getItem(key); } catch {}
+    $(id).value = choices.includes(saved) ? saved : choices[0];
+    $(id).onchange = () => {
+        if (id === 'interval') scheduleRefresh();
+        else $('scheduling').value = $(id).value;
+        try { localStorage.setItem(key, $(id).value); }
+        catch { $('preferenceNote').textContent = 'Browser storage unavailable. Preferences apply to this tab only.'; }
+    };
+}
+$('scheduling').value = $('preferred').value;
+scheduleRefresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "@swarm/sdk",
+  "version": "1.0.0",
+  "description": "Lightweight JavaScript/TypeScript SDK for the SWARM v1 API",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts"
+  ]
+}

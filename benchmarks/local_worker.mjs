@@ -1,6 +1,8 @@
 import { createInterface } from 'node:readline';
 import { performance } from 'node:perf_hooks';
 import { mandelbrotTile } from '../packages/compute-kernels/mandelbrot.mjs';
+import { monteCarloTile } from '../packages/compute-kernels/monte-carlo.mjs';
+import { convolutionTile } from '../packages/compute-kernels/convolution.mjs';
 
 const lines = createInterface({
     input: process.stdin,
@@ -13,7 +15,12 @@ for await (const line of lines) {
 
         const start = performance.now();
 
-        const iterations = mandelbrotTile(input);
+        const kernel = input.kernel ?? 'mandelbrot.v1';
+        const compute = kernel === 'mandelbrot.v1' ? mandelbrotTile :
+            kernel === 'monte-carlo.v1' ? monteCarloTile :
+            kernel === 'convolution.v1' ? convolutionTile : null;
+        if (!compute) throw new RangeError('unsupported kernel');
+        const iterations = compute(input);
 
         const compute_ms = performance.now() - start;
 

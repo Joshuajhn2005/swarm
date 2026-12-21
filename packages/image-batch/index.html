@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Image Batch · SWARM</title>
+<style>
+:root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #0d1117; color: #e6edf3; }
+body { margin: 0; }
+main { max-width: 52rem; padding: 3rem 1.25rem; margin: auto; }
+a { color: #77dfca; }
+h1 { margin-bottom: .25rem; }
+p { color: #bcc7d2; }
+form { padding: 1.25rem; background: #141d26; border: 1px solid #344352; border-radius: .75rem; }
+.settings { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+label { display: block; margin-bottom: .6rem; }
+input, select, button { font: inherit; max-width: 100%; }
+button { border: none; border-radius: .4rem; padding: .5rem .9rem; cursor: pointer; }
+button[type=submit] { background: #77dfca; color: #0a2723; }
+button:disabled { opacity: .55; cursor: default; }
+progress { width: 100%; margin-top: .8rem; }
+li { overflow-wrap: anywhere; }
+</style>
+<main>
+<a href="/host#studio">SWARM Compute Studio</a>
+<h1>Image Batch</h1>
+<p>Resize and convert up to 50 JPEG or PNG images. Files stay in this browser.</p>
+<form id="batch">
+    <label>Choose images <input id="files" type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png"></label>
+    <label>Or choose a folder <input id="folder" type="file" webkitdirectory multiple></label>
+    <button type="button" id="sample">Try a sample image</button>
+    <p id="selection">No images selected.</p>
+    <div class="settings">
+        <label>Longest edge (px) <input id="edge" type="number" min="1" max="4096" value="1600" required></label>
+        <label>Output format <select id="format"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+        <label id="qualitySetting">Quality (%) <input id="quality" type="number" min="1" max="100" value="85" required></label>
+    </div>
+    <button type="submit" id="convert" disabled>Convert images</button>
+    <button type="button" id="cancel" disabled>Cancel</button>
+</form>
+<progress id="progress" value="0" max="1" aria-label="Images processed" hidden></progress>
+<p id="status" role="status"></p>
+<a id="download" download="swarm-images.zip" hidden>Download ZIP</a>
+<ul id="errors"></ul>
+<script type="module" src="./page.mjs?v=2"></script>
+</main>
+</html>
